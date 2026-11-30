@@ -91,7 +91,7 @@ const yAxis = svg.append('g')
     .attr('transform', `translate(${margin.left}, 0)`);
 
 // Axis label
-svg.append('text')
+const salesAxisLabel = svg.append('text')
     .attr('x', width / 2)
     .attr('y', height - 15)
     .attr('text-anchor', 'middle')
@@ -141,7 +141,9 @@ function getConsoleImage(platform) {
 }
 
 function formatSales(sales) {
-    if (sales < 1) {
+    if (sales >= 1000) {
+        return (sales / 1000).toFixed(2) + 'B';
+    } else if (sales < 1) {
         return (sales * 1000).toFixed(0) + 'K';
     } else {
         return sales.toFixed(1) + 'M';
@@ -226,24 +228,77 @@ regionSelect.on('change', function() {
 });
 
 function updateStoryboard(year, currentData) {
+
     const storyTitle = d3.select('#story-title');
     const storyText = d3.select('#story-text');
 
     if (currentData.length === 0) {
         storyTitle.text(`No data available for ${year}`);
-        storyText.text(`There are no sales data available for the year ${year}.`);
+        storyText.text('No positive game sales were recorded for this selection.');
         return;
     }
-    const leadingPlatform = currentData[0].platform;
-const leadingSales = formatSales(currentData[0].sales);
-    const regionName = regionSelect.select(`option[value="${selectedRegion}"]`).text();
 
-    storyTitle.text(`Top Platform in ${year}`);
-storyText.text(`In ${year}, the leading platform was ${leadingPlatform} with estimated game sales of ${leadingSales} in the ${regionName} region.`);}
+    const leader = currentData[0];
+
+    const previousData = getyearSales(year - 1);
+
+    const regionName = regionSelect
+        .select(`option[value="${selectedRegion}"]`)
+        .text();
+
+    let description = `Games released for ${leader.platform} in ${year}
+        recorded estimated sales of ${formatSales(leader.sales)}
+        in the selected market (${regionName}).`;
+
+    if (previousData.length > 0) {
+
+        const previousLeader = previousData[0];
+
+        if (leader.platform !== previousLeader.platform) {
+
+            storyTitle.text(`A Change in Leadership: ${year}`);
+
+            description += ` ${leader.platform} overtakes
+                ${previousLeader.platform} as the leading platform
+                for game sales by release year.`;
+
+        } else {
+
+            storyTitle.text(`${leader.platform} Maintains Its Lead`);
+
+            description += ` ${leader.platform} also led the
+                rankings for games released in the previous year.`;
+        }
+
+    } else {
+        storyTitle.text(`Leading Platform in ${year}`);
+    }
+
+    if (currentData.length > 1) {
+
+        const secondPlace = currentData[1];
+
+        const salesGap = leader.sales - secondPlace.sales;
+
+        description += ` Its closest competitor is
+            ${secondPlace.platform}, trailing by
+            ${formatSales(salesGap)} copies.`;
+    }
+
+    storyText.text(description);
+}
 
 
 function updateChart(year) {
     selectedYear = year;
+
+    const regionName = regionSelect
+    .select(`option[value="${selectedRegion}"]`)
+    .text();
+
+salesAxisLabel.text(
+    `Estimated Game Sales - ${regionName} (Millions)`
+);
 
     // Get the highest-selling platforms for this release year
     const currentData = getyearSales(selectedYear);
@@ -400,11 +455,22 @@ speedSelect.on('change', function() {
     }
 });
 
-// Top 5 / Top 10 selection
+// Top 5 | Top 10 
 topNSelect.on('change', function() {
     topN = +this.value;
     updateChart(selectedYear);
 });
+
+// milestone buttons
+d3.selectAll('#milestone-controls button')
+    .on('click', function() {
+
+        const year = +this.dataset.year;
+
+        pauseAnimation();
+
+        updateChart(year);
+    });
 
 // Initial chart
 updateChart(1980);
@@ -413,11 +479,11 @@ updateChart(1980);
 const gamePlatformSelect = d3.select('#game-platform');
 const gameGenreSelect = d3.select('#game-genre');
 
-// Get all unique platforms and genres
+// Get  unique platforms and genres
 const platforms = [...new Set(cleanData.map(d => d.Platform))].sort();
 const genres = [...new Set(cleanData.map(d => d.Genre))].sort();
 
-// Add platform option
+//  platform option
 gamePlatformSelect
     .selectAll('option.platform-option')
     .data(platforms)
@@ -426,7 +492,7 @@ gamePlatformSelect
     .attr('value', d => d)
     .text(d => d);
 
-// Add genre option
+//  genre option
 gameGenreSelect
     .selectAll('option.genre-option')
     .data(genres)
@@ -435,7 +501,7 @@ gameGenreSelect
     .attr('value', d => d)
     .text(d => d);
 
-    // Individual Game Explorer chart
+    // Indiv Game Explorer chart
 const gameWidth = 1000;
 const gameHeight = 550;
 
@@ -480,13 +546,13 @@ const gameYAxis = gameSvg.append('g')
     const selectedPlatform = gamePlatformSelect.property('value');
     const selectedGenre = gameGenreSelect.property('value');
 
-    // Filter games based on dropdown selections
+    // Filter games based on dropdown 
     let filteredGames = cleanData.filter(d =>
         (selectedPlatform === 'All' || d.Platform === selectedPlatform) &&
         (selectedGenre === 'All' || d.Genre === selectedGenre)
     );
 
-    // Get the 10 best-selling games
+    // Get  10 best-selling games
     const topGames = filteredGames
     .sort((a, b) => b.Global_Sales - a.Global_Sales)
     .slice(0, 10)
@@ -651,7 +717,7 @@ const genreTooltip = d3.select('body')
     .attr('class', 'tooltip')
     .style('visibility', 'hidden');
 
-// Draw interactive stacked areas
+//  interactive  areas
 genreSvg.selectAll('.genre-area')
     .data(genreStackedData)
     .join('path')
@@ -671,7 +737,7 @@ genreSvg.selectAll('.genre-area')
     })
 
     .on('mousemove', function(event, d) {
-        // Find the year closest to the mouse
+        // year closest to the mouse
         const [mouseX] = d3.pointer(event, genreSvg.node());
 
         const year = Math.max(
@@ -679,7 +745,7 @@ genreSvg.selectAll('.genre-area')
             Math.min(2016, Math.round(genreXScale.invert(mouseX)))
         );
 
-        // Get sales for this genre and year
+        // Get sales for  genre & year
         const yearData = genreChartData.find(row => row.Year === year);
         const sales = yearData[d.key];
 
@@ -890,10 +956,10 @@ regionalGroups.selectAll('rect')
             .style('visibility', 'hidden');
     });
 
-    // Visualization 5: Company Market Share
+
 
 const platformCompanies = {
-    // Sony
+
     PS: 'Sony',
     PS2: 'Sony',
     PS3: 'Sony',
@@ -901,12 +967,12 @@ const platformCompanies = {
     PSP: 'Sony',
     PSV: 'Sony',
 
-    // Microsoft
+  
     XB: 'Microsoft',
     X360: 'Microsoft',
     XOne: 'Microsoft',
 
-    // Nintendo
+
     NES: 'Nintendo',
     SNES: 'Nintendo',
     N64: 'Nintendo',
@@ -918,14 +984,14 @@ const platformCompanies = {
     DS: 'Nintendo',
     '3DS': 'Nintendo',
 
-    // Sega
+
     GEN: 'Sega',
     SAT: 'Sega',
     DC: 'Sega',
     SCD: 'Sega',
     GG: 'Sega',
 
-    // Other platforms
+
     '2600': 'Other',
     WS: 'Other',
     NG: 'Other',
@@ -992,6 +1058,22 @@ const eraTooltip = d3.select('body')
     .attr('class', 'tooltip')
     .style('visibility', 'hidden');
 
+const eraTotalLabel = eraGroup.append('text')
+    .attr('text-anchor', 'middle')
+    .attr('y', -5)
+    .attr('fill', 'white')
+    .attr('font-size', 28)
+    .attr('font-weight', 'bold');
+
+eraGroup.append('text')
+    .attr('text-anchor', 'middle')
+    .attr('y', 20)
+    .attr('fill', '#94a3b8')
+    .attr('font-size', 14)
+    .text('Total Game Sales');
+
+
+
     function updateCompanyChart() {
 
     const startYear = +eraSelect.property('value');
@@ -999,17 +1081,50 @@ const eraTooltip = d3.select('body')
     const companySales = getCompanySales(startYear);
 
     const totalSales = d3.sum(companySales, d => d.sales);
+    eraTotalLabel.text(formatSales(totalSales));
 
     const pieData = companyPie(companySales);
 
     eraGroup.selectAll('.company-slice')
-        .data(pieData)
-        .join('path')
-        .attr('class', 'company-slice')
-        .attr('d', companyArc)
-        .attr('fill', d => companyColorScale(d.data.company))
-        .attr('stroke', '#111c30')
-        .attr('stroke-width', 3);
+    .data(pieData)
+    .join('path')
+    .attr('class', 'company-slice')
+    .attr('d', companyArc)
+    .attr('fill', d => companyColorScale(d.data.company))
+    .attr('stroke', '#111c30')
+    .attr('stroke-width', 3)
+
+    .on('mouseover', function(event, d) {
+
+        eraGroup.selectAll('.company-slice')
+            .style('opacity', 0.3);
+
+        d3.select(this)
+            .style('opacity', 1);
+
+        eraTooltip
+            .style('visibility', 'visible')
+            .html(`
+                <strong>${d.data.company}</strong>
+                <div>Game Sales: ${formatSales(d.data.sales)}</div>
+                <div>Share: ${(d.data.sales / totalSales * 100).toFixed(1)}%</div>
+            `);
+    })
+
+    .on('mousemove', function(event) {
+
+        eraTooltip
+            .style('left', (event.clientX + 10) + 'px')
+            .style('top', (event.clientY - 28) + 'px');
+    })
+
+    .on('mouseout', function() {
+
+        eraGroup.selectAll('.company-slice')
+            .style('opacity', 1);
+
+        eraTooltip.style('visibility', 'hidden');
+    });
 
     d3.select('#era-legend')
     .selectAll('.era-legend-item')

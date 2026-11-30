@@ -219,8 +219,8 @@ footer {
 
 .tooltip hr {
     border: none;
-    border-top: #334155;
-    margin: 10px;
+    border-top: 1px solid #334155;
+    margin: 10px 0;
 }
 
 .tooltip-header {
@@ -247,6 +247,7 @@ footer {
 #game-controls {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 15px;
     margin: 20px 0;
 }
@@ -287,43 +288,7 @@ footer {
 }
 
 
-/* Project Write-Up */
 
-.writeup-section {
-    margin-top: 40px;
-    margin-bottom: 40px;
-}
-
-.writeup-section h2 {
-    font-size: 28px;
-    margin-bottom: 24px;
-}
-
-.writeup-card {
-    background: #111c30;
-    border: 1px solid #263449;
-    border-radius: 18px;
-    padding: 28px;
-    margin-bottom: 20px;
-}
-
-.writeup-card h3 {
-    color: #38bdf8;
-    font-size: 20px;
-    margin-top: 0;
-    margin-bottom: 16px;
-}
-
-.writeup-card p {
-    color: #cbd5e1;
-    font-size: 15px;
-    line-height: 1.8;
-    margin-bottom: 14px;
-}
-
-.writeup-card p:last-child {
-    margin-bottom: 0;
-}
 
 #chart .tick text,
 #game-chart .tick text {
@@ -464,4 +429,102 @@ footer {
     height: 12px;
     border-radius: 3px;
     display: inline-block;
+}
+
+
+.research-question {
+    font-size: 24px;
+    font-weight: 600;
+    color: #f8fafc;
+    margin: 15px 0 10px;
+}
+
+.dashboard-header .subtitle {
+    max-width: 900px;
+    line-height: 1.7;
+}
+
+.data-note {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.chart-instructions {
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+.section-intro {
+    margin: 35px 0 20px;
+}
+
+.section-intro h2 {
+    font-size: 28px;
+    margin: 8px 0;
+}
+
+.section-intro .subtitle {
+    margin: 8px 0;
+}
+
+#genre-chart .tick text {
+    fill: #cbd5e1;
+    font-size: 18px;
+}
+
+#genre-chart .tick line,
+#genre-chart .domain {
+    stroke: #475569;
+}
+
+.company-slice {
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.milestone-section {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid #334155;
+}
+
+#milestone-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#milestone-controls button {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#milestone-controls button:hover {
+    background: #263b55;
+    border-color: #38bdf8;
+    color: white;
+}
+
+.chart-insight {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #16243b;
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    color: #cbd5e1;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.chart-insight strong {
+    color: #38bdf8;
 }
