@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f6f0">
+  <title>Beneath the peak · Game sales, 1980–2016</title>
+  <link rel="stylesheet" href="story.css">
+  <script defer src="vendor/d3.v7.min.js"></script>
+  <script defer src="story.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="frame mast-inner">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">▥</span> Release Notes</a>
+    <nav aria-label="Article navigation"><a href="#inside">Inside the peak</a><a href="#notes">Data notes</a></nav>
+  </div></header>
+  <main id="top" class="frame">
+    <header class="intro">
+      <div><p class="eyebrow"><span class="signal"></span> Video game sales · 1980–2016</p>
+        <h1>Beneath the <em>peak.</em></h1></div>
+      <p class="dek">Games released in 2008 sold more copies than those from any other year in the data. Did the typical release share in the boom?</p>
+    </header>
+    <section class="overview" aria-labelledby="overview-title">
+      <div class="figure-head"><div><h2 id="overview-title">The rise to 2008</h2><p>Global sales by release year. Drag across the chart to inspect a year.</p></div>
+        <div class="legend" aria-label="Sales tiers per release"><span class="low">Under 250K</span><span class="mid">250K to under 1M</span><span class="high">1M or more</span></div></div>
+      <div class="perspective" role="group" aria-label="Measure for annual totals"><button type="button" data-measure="copies" aria-pressed="true">Copies sold</button><button type="button" data-measure="releases" aria-pressed="false">Releases</button></div>
+      <div class="history-plot" id="history-plot"><svg id="history" role="img" aria-label="Worldwide sales by release year, in millions of copies"></svg></div>
+      <p id="tier-reading" class="tier-reading" aria-live="polite"></p>
+      <div class="overview-foot"><div class="year-control"><label for="history-year">Release year</label><input id="history-year" type="range" min="1980" max="2016" value="2008"><output for="history-year" id="year-value">2008</output></div>
+        <a class="unpack" href="#inside" id="unpack">Unpack 2008 <span aria-hidden="true">↓</span></a></div>
+      <div id="error" role="status"></div>
+    </section>
+    <section id="inside" aria-labelledby="inside-title">
+      <div class="section-intro"><div><p class="eyebrow">From markets to games</p><h2 id="inside-title">What made the peak?</h2></div>
+        <p>Across all genres, from 2004 to 2008, sales rose <strong>62%</strong>. The number of recorded releases rose <strong>87%</strong>. Unfold the sales bars to see where the extra games landed.</p></div>
+      <div class="lab">
+        <div class="lab-head">
+          <div><h3>Inside two release years</h3><p id="encoding">Each slice is one game on one platform. Width shows copies sold.</p></div>
+          <div class="filters"><label>Compare<select id="year-a"></select></label><label>With<select id="year-b"></select></label><label>Genre<select id="genre"><option>All genres</option></select></label></div>
+        </div>
+        <div class="morph-control"><label for="unfold">Unfold the bars</label><span>Sales volume</span><input id="unfold" type="range" min="0" max="100" value="0"><span>Individual releases</span></div>
+        <div id="stage" class="stage"><svg id="cohorts" aria-labelledby="cohorts-title" role="img"><title id="cohorts-title">Two release years compared</title></svg><div id="tip" class="tip" hidden></div></div>
+        <div class="lab-legend legend" aria-label="Sales tiers per release"><span class="low">Under 250K</span><span class="mid">250K to under 1M</span><span class="high">1M or more</span></div>
+        <div class="follow-row"><label for="follow">Follow one release<select id="follow"></select></label><p id="release-reading" aria-live="polite"></p></div>
+        <div class="rank-control"><label for="rank">Trace the lowest-selling <output id="rank-value" for="rank">50%</output> of releases</label><input id="rank" type="range" min="1" max="100" value="50"></div>
+        <p class="reading" id="reading" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="conclusion"><p class="eyebrow">What the peak hid</p><h2>A bigger market. A smaller middle.</h2><p>The middle release sold an estimated <strong>210,000 copies</strong> in the 2004 group and <strong>170,000</strong> in 2008. More games contributed to the record, while the lower-selling half of 2008 releases together accounted for just <strong>7% of copies</strong>.</p><p class="genre-test">The pattern changes with genre. Follow <a href="#inside" data-genre="Adventure">Adventure</a>, where the median fell to 50,000 copies, or <a href="#inside" data-genre="Action">Action</a>, where it rose to 250,000.</p></section>
+  </main>
+  <footer id="notes"><div class="frame"><h2>Data notes</h2><p>We count each dated title-platform row as a release, including the two source entries for Madden NFL 13 on PS3 in 2012. Sales are estimated worldwide copies attributed to the game’s release year. The overview uses 16,323 records dated 1980–2016. The comparison uses the same records and recalculates each measure for the selected genre. Percentile selections round to the nearest whole release. “Typical” means the median release.</p><p>Coverage varies by year. The end of the series reflects the available snapshot, which gives later releases less time to accumulate sales.</p><div class="sources"><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset on Kaggle</a><a href="data/vgsales.csv">Project CSV</a><a href="dashboard.html">Original dashboard</a></div></div></footer>
+</body>
+</html>
