@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f1">
   <title>Console Wars | A history of game sales</title>
-  <link rel="stylesheet" href="console-wars.css">
+  <link rel="stylesheet" href="console-wars.css?v=compact">
   <script defer src="vendor/d3.v7.min.js"></script>
   <script defer src="console-wars.js"></script>
 </head>
@@ -19,9 +19,8 @@
     <header class="cover frame">
       <div class="cover-text">
         <p class="eyebrow">Gaming history / 1980–2016</p>
-        <h1>Console <br>Wars<span>.</span></h1>
+        <h1>Console Wars<span>.</span></h1>
         <p class="deck">Can a game rank first worldwide and finish second or third in every market we compare?</p>
-        <a class="read" href="#history">Scroll through the years <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="cover-photo">
         <img src="images/NES.jpg" width="5064" height="3376" fetchpriority="high" alt="Two rectangular Nintendo controllers resting in front of an NES console">
@@ -30,11 +29,10 @@
     </header>
 
     <section class="frame section" id="history" aria-labelledby="history-heading">
-      <header class="section-head"><h2 id="history-heading">Which console led worldwide?</h2></header>
       <p id="load-status" role="status">Loading game sales…</p>
       <div class="history-scroll">
         <figure class="history-sheet">
-          <div class="figure-heading"><h3>Worldwide game sales</h3><span class="units">Millions of copies · by release year</span></div>
+          <figcaption class="figure-heading"><h2 id="history-heading">Worldwide game sales</h2><span class="units">Millions of copies · by release year</span></figcaption>
           <div class="history-layout">
             <div class="history-plot"><div class="period-key"><i aria-hidden="true"></i>1996–2004 · Shared console leader in all three markets</div><svg id="timeline-chart" role="img" aria-label="Worldwide game sales by console and release year"></svg></div>
             <aside class="year-file" aria-label="Selected year">
