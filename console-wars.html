@@ -3,28 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f1">
-  <title>Console Wars | A history of game sales</title>
-  <link rel="stylesheet" href="console-wars.css?v=shared-console">
+  <meta name="theme-color" content="#f9f1e5">
+  <title>Does a worldwide hit mean we all liked the same thing? | Console Wars</title>
+  <link rel="stylesheet" href="console-wars.css?v=worldwide-hit">
   <script defer src="vendor/d3.v7.min.js"></script>
-  <script defer src="console-wars.js?v=shared-console"></script>
+  <script defer src="console-wars.js?v=worldwide-hit"></script>
 </head>
 <body>
   <a class="skip" href="#history">Skip to the timeline</a>
-  <header class="mast frame">
-    <a class="mast-title" href="index.html">Game sales</a>
-    <nav aria-label="Article"><a href="#history">Timeline</a><a href="#rankings">Regions</a><a href="#regions">Audiences</a><a href="#explorer">Find a game</a></nav>
+  <header class="mast frame" id="top">
+    <a class="mast-title" href="#top">Console Wars</a>
+    <nav aria-label="Article"><a href="#history">Timeline</a><a href="#rankings">Regions</a><a href="#agreement">21 years</a><a href="#explorer">Find a game</a></nav>
   </header>
   <main>
     <header class="cover frame">
       <div class="cover-text">
-        <p class="eyebrow">Video game sales / 1980–2016</p>
-        <h1>Console Wars<span>.</span></h1>
-        <p class="deck">When the same console leads in three markets, are people playing the same games?</p>
+        <p class="eyebrow">Console Wars · 1980–2016</p>
+        <h1>Does a worldwide hit mean we all liked the <em>same thing?</em></h1>
+        <p class="deck">Follow the biggest video games from the worldwide chart to the places people bought them.</p>
       </div>
       <figure class="cover-photo">
-        <img src="images/NES.jpg" width="5064" height="3376" fetchpriority="high" alt="Two rectangular Nintendo controllers resting in front of an NES console">
-        <figcaption>Nintendo Entertainment System</figcaption>
+        <img src="images/console-world.webp" width="720" height="480" fetchpriority="high" alt="">
       </figure>
     </header>
 
@@ -32,7 +31,7 @@
       <p id="load-status" role="status">Loading game sales…</p>
       <div class="history-scroll">
         <figure class="history-sheet">
-          <figcaption class="figure-heading"><h2 id="history-heading">The rise and fall of consoles</h2><span class="units">Worldwide game sales · millions by release year</span></figcaption>
+          <figcaption class="figure-heading"><h2 id="history-heading">When the same console led</h2><span class="units">Worldwide game sales · millions by release year</span></figcaption>
           <div class="history-layout">
             <div class="history-plot"><div class="period-key"><i aria-hidden="true"></i>1996–2004 · Shared console leader in all three markets</div><svg id="timeline-chart" role="img" aria-label="Worldwide game sales by console and release year"></svg></div>
             <aside class="year-file" aria-label="Selected year">
@@ -48,8 +47,19 @@
       </div>
     </section>
 
+    <section class="prediction" aria-labelledby="guess-heading">
+      <div class="frame prediction-layout">
+        <div><span class="eyebrow">Make a guess</span><h2 id="guess-heading">How often did all three markets agree?</h2></div>
+        <div>
+          <p>If we track the worldwide bestseller for 21 years, how often will it also be #1 in North America, Europe and Japan?</p>
+          <div id="guess-options" role="group" aria-labelledby="guess-heading"><button type="button" aria-pressed="false" data-guess="rare">A few years</button><button type="button" aria-pressed="false" data-guess="some">About half</button><button type="button" aria-pressed="false" data-guess="often">Most years</button></div>
+          <p id="guess-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="frame section" id="rankings" aria-labelledby="ranking-heading">
-      <header class="section-head"><h2 id="ranking-heading">What were people playing?</h2></header>
+      <header class="section-head"><p class="eyebrow">On the same console</p><h2 id="ranking-heading">Sharing a console didn’t mean sharing a favorite</h2><p class="section-deck">From 1996 to 2004, all three markets shared each year’s leading console. Follow the routes to see how the bestselling games differed.</p></header>
       <div class="story-run regional-run">
         <figure class="story-sheet regional-sheet">
           <figcaption class="case-heading">
@@ -58,10 +68,10 @@
           </figcaption>
           <div class="regional-steps">
             <article data-beat="1996"><h3>PlayStation leads in all three</h3><p>Follow each line to see which game sold most in North America, Europe and Japan.</p></article>
-            <article data-beat="1998" hidden><h3>Each market has a different favorite</h3><p id="tekken-caption">Did any of these three games sell the most worldwide?</p></article>
+            <article data-beat="1998" hidden><h3>Each market has a different favorite</h3><p id="tekken-caption">Did any of these three games sell the most worldwide on PlayStation?</p></article>
             <article data-beat="2001" hidden><h3>PlayStation 2 takes over in all three</h3><p>The leading console changes. The markets still have different bestsellers.</p></article>
-            <article data-beat="2004" hidden><h3>How often did a worldwide hit win locally?</h3><p>For nine years in a row, all three markets shared that year’s console leader.</p></article>
-            <article data-beat="2012" hidden><h3>Different consoles can share a hit</h3><p>Two routes end at <i>Black Ops II</i>. Follow the third to see what led in Japan.</p></article>
+            <article data-beat="2004" hidden><h3>One console, three bestsellers again</h3><p>For nine years in a row, all three markets shared that year’s console leader.</p></article>
+            <article data-beat="2012" hidden><h3>Different consoles can share a hit</h3><p>Two routes end at <i>Black Ops II</i>. The next chart follows it across every console.</p></article>
             <article id="other-beat" hidden><h3></h3><p></p></article>
           </div>
           <div class="network" id="leader-network" role="group" aria-label="Regional console and game leaders">
@@ -80,18 +90,39 @@
       </div>
     </section>
 
-    <section class="closing" aria-labelledby="ending">
-      <div class="frame closing-layout">
-        <div><span class="eyebrow">1996–2004 · PlayStation and PlayStation 2</span><h2 id="ending">The worldwide bestseller never led in Japan.</h2></div>
+    <section class="frame console-record" aria-label="The nine-year PlayStation record">
+      <details>
+        <summary>See all nine years of PlayStation results</summary>
         <figure class="record"><figcaption>Where did the leading console’s worldwide bestseller also rank first?</figcaption>
           <table id="match-record"><caption class="sr">Local ranks for the worldwide best-selling game on the shared leading console, by release year</caption></table>
           <div class="record-key"><span><b aria-hidden="true">●</b> Worldwide bestseller ranked first</span><span><b aria-hidden="true">–</b> Another game ranked first</span></div>
         </figure>
+      </details>
+    </section>
+
+    <aside class="frame scope-note" aria-labelledby="scope-heading">
+      <div><p class="eyebrow">1998 · Worldwide #1</p><h3 id="scope-heading">The winner changes when we count every console</h3></div>
+      <dl><div><dt>PlayStation only</dt><dd>Tekken 3</dd></div><div><dt>All consoles</dt><dd>Pokémon Yellow</dd></div></dl>
+    </aside>
+
+    <section class="reversal-section" id="reversal" aria-labelledby="reversal-heading">
+      <div class="frame">
+        <header class="section-head"><p class="eyebrow">Across all consoles · 2012 releases</p><h2 id="reversal-heading">Change the market. Watch who wins.</h2><p class="section-deck">Start with two games from the worldwide chart, then follow their ranks across the three markets.</p></header>
+        <div class="story-run reversal-run">
+          <figure class="story-sheet reversal-sheet">
+            <figcaption class="reversal-summary"><h3 id="reversal-headline">Start with the worldwide chart</h3><p id="reversal-caption"></p></figcaption>
+            <div class="reversal-figure">
+              <div class="reversal-key" aria-label="Tracked games"></div>
+              <svg id="reversal-chart" role="img" aria-label="Sales ranks of Black Ops II and Animal Crossing"></svg>
+            </div>
+            <div id="reversal-controls" class="reversal-controls" role="group" aria-label="Compare markets"></div>
+          </figure>
+        </div>
       </div>
     </section>
 
     <section class="frame section" id="regions" aria-labelledby="audience-heading">
-      <header class="section-head"><h2 id="audience-heading">Two hits from the same year</h2></header>
+      <header class="section-head"><p class="eyebrow">Where the copies went</p><h2 id="audience-heading">Two hits, different audiences</h2><p class="section-deck">In Japan, both games look different from the 2012 market as a whole.</p></header>
       <div class="story-run audience-run">
         <figure class="story-sheet audience-sheet">
           <figcaption><span class="eyebrow">2012 releases · Three markets</span><h3>Out of every 100 copies sold</h3></figcaption>
@@ -100,8 +131,35 @@
           <p class="reference-key"><i aria-hidden="true"></i> Japan’s share of all 2012 copies in these markets</p>
         </figure>
       </div>
-      <p class="story-takeaway">The same console can lead three markets without giving them the same bestseller.</p>
     </section>
+
+    <section class="agreement" id="agreement" aria-labelledby="agreement-heading">
+      <div class="frame">
+        <header class="section-head"><p class="eyebrow">Across all consoles · 1996–2016 releases</p><h2 id="agreement-heading">When did all three markets agree?</h2><p class="section-deck">Each column is a release year. A filled mark means the worldwide bestseller finished first in that market.</p></header>
+        <div class="agreement-layout">
+          <div>
+            <figure class="agreement-figure" aria-labelledby="agreement-heading">
+              <div id="agreement-grid"></div>
+              <figcaption>Outlined years mark agreement in all three markets. Select a year to see the actual ranks.</figcaption>
+            </figure>
+            <div class="agreement-detail" aria-live="polite">
+              <p class="eyebrow" id="agreement-year"></p>
+              <h3><a href="#explorer" id="agreement-game"></a></h3>
+              <dl id="agreement-ranks" aria-label="Ranks in each market"></dl>
+            </div>
+          </div>
+          <div class="agreement-result">
+            <p class="agreement-score"><strong id="agreement-count"></strong><span id="agreement-total"></span></p>
+            <h3>The worldwide #1 led all three markets</h3>
+            <p id="agreement-summary"></p>
+            <dl id="agreement-market-totals" aria-label="Years the worldwide bestseller finished first by market"></dl>
+            <p id="guess-result" hidden></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="frame story-takeaway">A worldwide chart adds sales together. To see what different audiences chose, look at the markets separately.</p>
 
     <section class="frame exploration" id="explorer" aria-labelledby="finder-heading">
       <h2 id="finder-heading" tabindex="-1">Find the audience for another game</h2>
@@ -125,7 +183,7 @@
   <footer class="frame"><details><summary>Data and reading notes</summary>
     <p>Each year groups estimated lifetime software sales by the year a game was released. The file contains 16,323 dated game-platform records from 1980 to 2016. Early coverage is sparse, and later releases had less time to accumulate sales.</p>
     <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. The regional diagram connects each market to its highest-selling platform and the best-selling game on that platform. Line color identifies the market. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
-    <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. Worldwide totals also include sales elsewhere.</p>
+    <p>The 21-year record starts with the shared PlayStation run in 1996 and ends with 2016 releases. It compares each year’s worldwide bestseller across all platforms against the ranks for that same game in North America, Europe and Japan. The rank chart compares two selected 2012 titles against all 2012 releases. Versions with identical titles and release years are combined across platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. Worldwide totals also include sales elsewhere.</p>
     <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
   </details></footer>
   <noscript>Enable JavaScript to explore the charts.</noscript>
