@@ -13,14 +13,14 @@
   <a class="skip" href="#history">Skip to the timeline</a>
   <header class="mast frame">
     <a class="mast-title" href="index.html">Game sales</a>
-    <nav aria-label="Article"><a href="#history">Timeline</a><a href="#rankings">Regions</a><a href="#regions">Find a game</a></nav>
+    <nav aria-label="Article"><a href="#history">Timeline</a><a href="#rankings">Regions</a><a href="#regions">Audiences</a></nav>
   </header>
   <main>
     <header class="cover frame">
       <div class="cover-text">
         <p class="eyebrow">Gaming history / 1980–2016</p>
         <h1>Console <br>Wars<span>.</span></h1>
-        <p class="deck">The world plays, but not everyone plays the same game.</p>
+        <p class="deck">When the same console led in three markets, did people buy the same games?</p>
         <a class="read" href="#history">Scroll through the years <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="cover-photo">
@@ -50,44 +50,58 @@
     </section>
 
     <section class="frame section" id="rankings" aria-labelledby="ranking-heading">
-      <header class="section-head"><h2 id="ranking-heading">Same console, different games?</h2><p id="rank-takeaway">In 2004 the PlayStation 2 led all three markets, yet each one had a different best-selling game.</p></header>
-      <div class="ranking-toolbar"><label for="ranking-year">Release year <select id="ranking-year"></select></label><button class="text-button" id="contrast-year" type="button">Compare with 2012</button></div>
-      <div class="ranking-layout">
-        <div class="rank-table"><table><caption class="sr">Leading console and best-selling game across all platforms in each market</caption><thead><tr><th scope="col">Market</th><th scope="col">Leading console</th><th scope="col">Best-selling game</th></tr></thead><tbody id="rank-body"></tbody></table></div>
-        <figure class="rank-detail">
-          <figcaption><span class="eyebrow">Regional rank</span><h3 id="rank-title"></h3></figcaption>
-          <div id="rank-chart"></div>
-          <a class="detail-link" id="follow-game" href="#regions">See this game’s sales</a>
+      <header class="section-head"><h2 id="ranking-heading">What did people buy for the same console?</h2><p>From 1996 through 2004, one platform led game sales in North America, Europe and Japan every year.</p></header>
+      <div class="story-run regional-run">
+        <figure class="story-sheet regional-sheet">
+          <figcaption class="case-heading">
+            <div><span class="eyebrow">Release year</span><strong class="case-year" id="case-year">1996</strong></div>
+            <p id="case-sentence">Games for the original PlayStation outsold every other platform’s releases in all three markets.</p>
+          </figcaption>
+          <div class="network" id="leader-network" role="img" aria-label="Regional console and game leaders">
+            <svg aria-hidden="true" preserveAspectRatio="none"></svg>
+            <span class="column-label column-console">Leading console</span><span class="column-label column-market">Market</span><span class="column-label column-game">Bestseller on that console</span>
+            <div class="node-layer" aria-hidden="true"></div>
+          </div>
+          <div class="ribbon-caption"><span>Each dot is a different bestseller</span><span>Scroll or select a year</span></div>
+          <div class="year-ribbon" aria-label="Featured release years"></div>
         </figure>
       </div>
     </section>
 
     <section class="frame section" id="regions" aria-labelledby="audience-heading">
-      <header class="section-head"><h2 id="audience-heading">Beyond the bestseller</h2><p>A place where a game ranked first might be a small part of the market overall.</p></header>
+      <header class="section-head"><h2 id="audience-heading">Where did the copies go?</h2><p>What share of each 2012 hit sold in Japan?</p></header>
+      <div class="story-run audience-run">
+        <figure class="story-sheet audience-sheet">
+          <figcaption><span class="eyebrow">2012 releases · Three markets</span><h3>Out of every 100 copies sold</h3></figcaption>
+          <div class="share-legend"><span><i class="jp"></i>Japan</span><span><i class="eu"></i>Europe</span><span><i class="na"></i>North America</span></div>
+          <div id="audience-rows"></div>
+          <p id="audience-sentence"></p>
+        </figure>
+      </div>
+    </section>
+
+    <section class="frame closing" aria-labelledby="ending"><h2 id="ending">What worldwide sales leave out</h2><div><p>From 1996 through 2004, the markets shared a leading console every year and never shared its best-selling game.</p><p>For a publisher choosing its next release in Japan, knowing which games sold there answers a question a worldwide console ranking leaves open.</p></div></section>
+    <div class="frame exploration"><details id="explorer"><summary>Find the audience for another game</summary>
       <div class="audience-layout">
         <div class="lookup">
-          <label class="eyebrow" for="find-title">Find a game</label>
+          <label class="eyebrow" for="find-title">Game title</label>
           <input id="find-title" type="search" placeholder="Search titles, e.g. Mario Kart" autocomplete="off" aria-controls="search-results">
           <div id="search-results" hidden></div>
           <div class="selection"><span id="game-year" class="eyebrow"></span><h3 id="game-name"></h3><output id="relative-share"></output><p id="share-note" role="status"></p></div>
         </div>
         <figure class="audience-plot">
-          <figcaption><h3>Where the copies sold</h3><p>Share of sales across North America, Europe and Japan</p></figcaption>
+          <figcaption><h3>Share of copies sold</h3><p>Among North America, Europe and Japan</p></figcaption>
           <div class="legend"><span><i class="game-swatch"></i>Selected game</span><span><i class="all-swatch"></i>All games from that year</span></div>
           <div id="share-chart"></div>
         </figure>
       </div>
-    </section>
-    <section class="frame closing">
-      <h2>Where a game finds its audience</h2>
-      <div><p>In 2012, North America and Europe had different leading consoles and the same best-selling game.</p><p>For a publisher deciding where to translate, distribute or advertise a game, that audience is easy to miss in the worldwide total.</p><a class="detail-link" href="#rankings" id="revisit">Revisit 2012</a></div>
-    </section>
+    </details></div>
   </main>
   <footer class="frame"><details><summary>Data and reading notes</summary>
     <p>Each year groups estimated lifetime software sales by the year a game was released. The file contains 16,323 dated game-platform records from 1980 to 2016. Early coverage is sparse, and later releases had less time to accumulate sales.</p>
-    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. Regional platform totals include every platform in the file. Games with identical titles and release years are combined across platforms, and ties share a rank.</p>
-    <p>Regional shares use the sum of copies sold in the three named markets. The multiplier divides a region’s share of the selected title by its share of all games released that year, before rounding. Worldwide totals also include sales elsewhere.</p>
-    <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="index.html">Original visualization</a></p>
+    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. Each line in the regional diagram connects a market to its highest-selling platform and the best-selling game on that platform. Line width carries no sales information. The strip counts how many different game titles won across the three markets.</p>
+    <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. The multiplier divides a region’s share of the selected title by its share of all games released that year, before rounding. Worldwide totals also include sales elsewhere.</p>
+    <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
   </details></footer>
   <noscript>Enable JavaScript to explore the charts.</noscript>
 </body>
