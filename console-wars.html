@@ -3,36 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f1">
+  <meta name="theme-color" content="#18252a">
   <title>Console Wars | A history of game sales</title>
   <link rel="stylesheet" href="console-wars.css">
   <script defer src="vendor/d3.v7.min.js"></script>
   <script defer src="console-wars.js"></script>
 </head>
 <body>
-  <a class="skip" href="#history">Skip to the timeline</a>
+  <a class="skip" href="#feature">Skip to the feature</a>
   <header class="mast frame">
-    <a class="mast-title" href="index.html">Game sales</a>
-    <nav aria-label="Article"><a href="#history">Timeline</a><a href="#rankings">Regions</a><a href="#regions">Audiences</a></nav>
+    <a class="mast-title" href="console-wars.html">Console Wars</a>
+    <nav aria-label="Article"><a href="#ending">Takeaway</a><a href="#explore">Explore the data</a></nav>
   </header>
   <main>
-    <header class="cover frame">
-      <div class="cover-text">
-        <p class="eyebrow">Gaming history / 1980–2016</p>
-        <h1>Console <br>Wars<span>.</span></h1>
-        <p class="deck">Can a game rank first worldwide and finish second or third in every market we compare?</p>
-        <a class="read" href="#history">Scroll through the years <span aria-hidden="true">↓</span></a>
+    <section id="feature" aria-labelledby="feature-title">
+      <p id="load-status" class="frame" role="status">Loading game sales…</p>
+      <div class="feature-run">
+        <div class="feature-scene">
+          <div class="feature-layout frame">
+            <div class="feature-intro">
+              <p class="feature-context"><time>1998</time> <span>PlayStation releases</span></p>
+              <h1 id="feature-title">Can you win without coming first?</h1>
+              <p class="feature-instruction">Scroll to compare the markets.</p>
+            </div>
+            <figure class="race">
+              <div class="scopes" role="group" aria-label="Compare markets"></div>
+              <figcaption class="race-caption"><h2 id="race-scope">North America</h2><span>Estimated copies, millions</span></figcaption>
+              <div class="race-chart">
+                <div class="race-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="race-rows" aria-label="Sales leaders from the three markets"></div>
+              </div>
+              <div class="race-axis" aria-hidden="true"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span></div>
+              <p class="race-note" id="race-note"></p>
+            </figure>
+          </div>
+        </div>
       </div>
-      <figure class="cover-photo">
-        <img src="images/NES.jpg" width="5064" height="3376" fetchpriority="high" alt="Two rectangular Nintendo controllers resting in front of an NES console">
-        <figcaption>Nintendo Entertainment System</figcaption>
-      </figure>
-    </header>
+    </section>
 
-    <section class="frame section" id="history" aria-labelledby="history-heading">
-      <header class="section-head"><h2 id="history-heading">Which console led worldwide?</h2></header>
-      <p id="load-status" role="status">Loading game sales…</p>
-      <div class="history-scroll">
+    <section class="frame closing" aria-labelledby="ending">
+      <div><span class="eyebrow">1996–2004 · PlayStation and PlayStation 2</span><h2 id="ending">The worldwide bestseller never led in Japan.</h2></div>
+      <figure class="record"><figcaption>Where did the console’s worldwide bestseller also rank first?</figcaption>
+        <table id="match-record"><caption class="sr">Local results for the worldwide best-selling game on the shared leading console, by release year</caption></table>
+        <div class="record-key"><span><b aria-hidden="true">●</b> Same bestseller</span><span><b aria-hidden="true">–</b> Different bestseller</span></div>
+      </figure>
+    </section>
+
+    <section class="frame explore" id="explore" aria-label="Explore the data">
+    <details id="history" class="disclosure">
+      <summary>Console sales by year</summary>
+      <div>
         <figure class="history-sheet">
           <div class="figure-heading"><h3>Worldwide game sales</h3><span class="units">Millions of copies · by release year</span></div>
           <div class="history-layout">
@@ -47,11 +67,11 @@
           <div class="milestones" aria-label="Jump to a milestone"><span>Milestones</span><button type="button" data-year="1998">1998 · Three local winners</button><button type="button" data-year="2004">2004 · Ninth shared lead</button><button type="button" data-year="2012">2012 · A hit crosses consoles</button></div>
         </figure>
       </div>
-    </section>
+    </details>
 
-    <section class="frame section" id="rankings" aria-labelledby="ranking-heading">
-      <header class="section-head"><h2 id="ranking-heading">Would the worldwide bestseller win locally?</h2></header>
-      <div class="story-run regional-run">
+    <details id="rankings" class="disclosure">
+      <summary>Regional bestsellers, 1996–2012</summary>
+      <div class="regional-run">
         <figure class="story-sheet regional-sheet">
           <figcaption class="case-heading">
             <div><span class="eyebrow">Release year</span><strong class="case-year" id="case-year">1996</strong></div>
@@ -66,15 +86,15 @@
             <div class="pick-title"><span id="pick-scope"></span><strong id="pick-title"></strong><small class="rank-units">Full bar = local bestseller’s sales</small></div>
             <dl id="pick-ranks" aria-label="Regional sales ranks of the worldwide bestseller"></dl>
           </div>
-          <div class="ribbon-caption">Scroll or select a release year</div>
+          <div class="ribbon-caption">Select a release year</div>
           <div class="year-ribbon" aria-label="Featured release years"></div>
         </figure>
       </div>
-    </section>
+    </details>
 
-    <section class="frame section" id="regions" aria-labelledby="audience-heading">
-      <header class="section-head"><h2 id="audience-heading">Where did the two hits sell?</h2></header>
-      <div class="story-run audience-run">
+    <details id="regions" class="disclosure">
+      <summary>Where the 2012 hits sold</summary>
+      <div class="audience-run">
         <figure class="story-sheet audience-sheet">
           <figcaption><span class="eyebrow">2012 releases · Three markets</span><h3>Out of every 100 copies sold</h3></figcaption>
           <div class="share-legend"><span><i class="jp"></i>Japan</span><span><i class="eu"></i>Europe</span><span><i class="na"></i>North America</span></div>
@@ -82,16 +102,9 @@
           <p class="reference-key"><i aria-hidden="true"></i> Japan’s share of all 2012 copies in these markets</p>
         </figure>
       </div>
-    </section>
+    </details>
 
-    <section class="frame closing" aria-labelledby="ending">
-      <div><span class="eyebrow">1996–2004 · PlayStation and PlayStation 2</span><h2 id="ending">The worldwide bestseller never led in Japan.</h2></div>
-      <figure class="record"><figcaption>Where did the console’s worldwide bestseller also rank first?</figcaption>
-        <table id="match-record"><caption class="sr">Local results for the worldwide best-selling game on the shared leading console, by release year</caption></table>
-        <div class="record-key"><span><b class="hit" aria-hidden="true">●</b> Same bestseller</span><span><b aria-hidden="true">–</b> Different bestseller</span></div>
-      </figure>
-    </section>
-    <div class="frame exploration"><details id="explorer"><summary>Find the audience for another game</summary>
+    <details id="explorer" class="disclosure"><summary>Find a game’s audience</summary>
       <div class="audience-layout">
         <div class="lookup">
           <label class="eyebrow" for="find-title">Game title</label>
@@ -105,13 +118,15 @@
           <div id="share-chart"></div>
         </figure>
       </div>
-    </details></div>
+    </details>
+    </section>
   </main>
-  <footer class="frame"><details><summary>Data and reading notes</summary>
+  <footer class="frame"><nav class="footer-links" aria-label="Project links"><a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a><a href="data/vgsales.csv">Download CSV</a></nav><details><summary>Data and reading notes</summary>
     <p>Each year groups estimated lifetime software sales by the year a game was released. The file contains 16,323 dated game-platform records from 1980 to 2016. Early coverage is sparse, and later releases had less time to accumulate sales.</p>
+    <p>The opening chart uses four PlayStation games released in 1998: the three regional bestsellers and the bestseller by combined sales in those three markets. The combined totals are the sum of North America, Europe and Japan.</p>
     <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. Each line in the regional diagram connects a market to its highest-selling platform and the best-selling game on that platform. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
     <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. The multiplier divides a region’s share of the selected title by its share of all games released that year, before rounding. Worldwide totals also include sales elsewhere.</p>
-    <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
+    <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="index.html">Original visualization</a></p>
   </details></footer>
   <noscript>Enable JavaScript to explore the charts.</noscript>
 </body>
