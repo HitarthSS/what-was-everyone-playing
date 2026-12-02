@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f1">
   <title>Console Wars | A history of game sales</title>
-  <link rel="stylesheet" href="console-wars.css?v=game-finder">
+  <link rel="stylesheet" href="console-wars.css?v=copies-per-100">
   <script defer src="vendor/d3.v7.min.js"></script>
-  <script defer src="console-wars.js?v=game-finder"></script>
+  <script defer src="console-wars.js?v=copies-per-100"></script>
 </head>
 <body>
   <a class="skip" href="#history">Skip to the timeline</a>
@@ -102,13 +102,8 @@
           <div class="examples" role="group" aria-label="Try a 2012 release"><p>Try a 2012 release</p></div>
         </div>
         <figure class="audience-plot">
-          <figcaption><span id="game-year" class="eyebrow"></span><h3 id="game-name"></h3></figcaption>
-          <table id="share-chart">
-            <caption class="sr">Regional share of copies sold for this game and for all games from the same release year, across the three markets</caption>
-            <thead><tr><th scope="col">Market</th><th scope="col"><span class="sr">Sales share, from 0 to 100 percent</span><span class="share-axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></span></th><th scope="col">Game</th><th scope="col">Year</th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <div class="legend"><span><i class="game-swatch"></i>Selected game</span><span><i class="year-tick"></i>All games from that year</span></div>
+          <figcaption><h3 id="game-name"></h3><p>Out of every 100 copies sold across these three markets</p></figcaption>
+          <div id="share-chart"></div>
           <p id="share-note" role="status"></p>
         </figure>
       </div>
@@ -116,9 +111,9 @@
   </main>
   <footer class="frame"><details><summary>Data and reading notes</summary>
     <p>Each year groups estimated lifetime software sales by the year a game was released. The file contains 16,323 dated game-platform records from 1980 to 2016. Early coverage is sparse, and later releases had less time to accumulate sales.</p>
-    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. The regional diagram connects each market to its highest-selling platform and the best-selling game on that platform. The globes locate North America and Europe. Line color identifies the market. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
-    <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. In the finder, each tick marks that market’s share of all games released that year. Worldwide totals also include sales elsewhere.</p>
-    <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Locator geography by Natural Earth</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
+    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. The regional diagram connects each market to its highest-selling platform and the best-selling game on that platform. Line color identifies the market. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
+    <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. Worldwide totals also include sales elsewhere.</p>
+    <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
   </details></footer>
   <noscript>Enable JavaScript to explore the charts.</noscript>
 </body>

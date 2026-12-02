@@ -140,41 +140,47 @@ function buildTimeline(annual) {
   followScroll();
 }
 
+function copiesPerHundred(sales) {
+  const total = d3.sum(sales);
+  const exact = sales.map(n=>total?100*n/total:0);
+  const counts = exact.map(Math.floor);
+  if(total){
+    const byRemainder = d3.sort(markets.keys(),i=>counts[i]-exact[i]);
+    byRemainder.slice(0,100-d3.sum(counts)).forEach(i=>counts[i]++);
+  }
+  return {exact,counts,total};
+}
+
 function buildAudience(annual) {
   const index = Array.from(annual.values()).flatMap(year=>year.games).sort((a,b)=>b.global-a.global);
   const input = byId('find-title'), results = byId('search-results');
-  const rows = d3.select('#share-chart tbody').selectAll('tr').data(markets).join('tr').attr('class',m=>m.key);
-  const labels = rows.append('th').attr('scope','row');
-  labels.append('i').attr('class','market-locator').attr('aria-hidden','true');
+  const rows = d3.select('#share-chart').selectAll('section').data(markets).join('section').attr('class',m=>m.key);
+  const labels = rows.append('h4');
+  labels.append('i').attr('class','market-marker').attr('aria-hidden','true');
   labels.append('span').text(m=>m.name);
-  const tracks = rows.append('td').append('div').attr('class','share-track').attr('aria-hidden','true');
-  tracks.append('i').attr('class','game-bar');
-  tracks.append('i').attr('class','year-tick');
-  rows.append('td').attr('class','game-value');
-  rows.append('td').attr('class','year-value');
+  const pairs = rows.append('div').attr('class','compare-pair').selectAll('div')
+    .data((_,i)=>[{i,kind:'game'},{i,kind:'year'}]).join('div').attr('class',d=>'compare-row compare-'+d.kind);
+  pairs.append('span').attr('class','compare-label');
+  pairs.append('span').attr('class','compare-track').attr('aria-hidden','true').append('i');
+  pairs.append('strong').attr('class','compare-value');
   const examples = d3.select('.examples').selectAll('button')
     .data(['FIFA Soccer 13','Halo 4','Animal Crossing: New Leaf'].map(title=>annual.get(2012).games.find(g=>g.title===title)))
     .join('button').attr('type','button').text(g=>g.title).on('click',(_,game)=>choose(game));
 
   function display(game) {
-    const gameTotal = d3.sum(game.local);
-    const totals = annual.get(game.year).regions.map(region=>region.total);
-    const marketTotal = d3.sum(totals);
-    const gameShares = game.local.map(n=>gameTotal?n/gameTotal:0);
-    const yearShares = totals.map(n=>n/marketTotal);
-    const gaps = gameShares.map((s,i)=>s-yearShares[i]);
-    const largest = d3.maxIndex(gaps,Math.abs);
+    const selected = copiesPerHundred(game.local);
+    const benchmark = copiesPerHundred(annual.get(game.year).regions.map(region=>region.total));
+    const comparison = {game:selected,year:benchmark};
+    const largest = d3.maxIndex(selected.counts,(value,i)=>Math.abs(value-benchmark.counts[i]));
+    const gameCopies = selected.counts[largest], yearCopies = benchmark.counts[largest];
     byId('game-name').textContent = game.title;
-    byId('game-year').textContent = game.year+' release · Share of three-market sales';
-    const difference = Math.abs(gaps[largest])*100;
-    const points = Math.round(difference);
-    byId('share-note').textContent = !gameTotal ? 'No sales recorded for this title in these three markets.' :
-      difference<.5 ? 'Each market came within half a percentage point of its share of all '+game.year+' releases.' :
-      markets[largest].name+'’s share was '+points+' percentage point'+(points===1?'':'s')+' '+(gaps[largest]>0?'above':'below')+' its share of all '+game.year+' releases.';
-    tracks.style('--game',(_,i)=>100*gameShares[i]+'%').style('--year',(_,i)=>100*yearShares[i]+'%');
-    rows.classed('largest-gap',(_,i)=>gameTotal && difference>=.5 && i===largest);
-    rows.select('.game-value').text((_,i)=>gameTotal?share(gameShares[i]):'—');
-    rows.select('.year-value').text((_,i)=>share(yearShares[i]));
+    byId('share-note').textContent = !selected.total ? 'No sales recorded for this title in these three markets.' :
+      gameCopies===yearCopies ? 'The game’s audience was distributed much like that of all '+game.year+' releases.' :
+      markets[largest].name+' accounted for '+gameCopies+' in 100 copies of this game, compared with '+yearCopies+' in 100 for all '+game.year+' releases.';
+    rows.classed('largest-gap',(_,i)=>selected.total && gameCopies!==yearCopies && i===largest);
+    pairs.select('.compare-label').text(d=>d.kind==='game'?'This game':'All '+game.year+' releases');
+    pairs.select('.compare-track i').style('width',d=>comparison[d.kind].exact[d.i]+'%');
+    pairs.select('.compare-value').text(d=>comparison[d.kind].total?comparison[d.kind].counts[d.i]:'—');
     examples.attr('aria-pressed',g=>g===game);
     results.hidden = true;
     input.value = '';
@@ -299,7 +305,7 @@ function buildRegionalStory(annual,records) {
     .attr('class',m=>'network-node market '+m.key).attr('type','button')
     .attr('aria-pressed','false').attr('aria-controls','world-pick')
     .style('top',(_,i)=>lane(i)+'%');
-  marketButtons.append('i').attr('class','market-locator').attr('aria-hidden','true');
+  marketButtons.append('i').attr('class','market-marker').attr('aria-hidden','true');
   marketButtons.append('span').text(m=>m.name);
   function highlightMarket() {
     marketButtons.attr('aria-pressed',item=>item===selectedMarket);
@@ -412,11 +418,7 @@ function buildAudienceStory(year) {
   const games = [all,findGame('Call of Duty: Black Ops II'),findGame('Animal Crossing: New Leaf')];
   const order = [2,1,0];
   const groups = games.map((game,i)=>{
-    const total = d3.sum(game.local);
-    const exact = game.local.map(n=>100*n/total);
-    const counts = exact.map(Math.floor);
-    const byRemainder = d3.sort([0,1,2],i=>counts[i]-exact[i]);
-    byRemainder.slice(0,100-d3.sum(counts)).forEach(i=>counts[i]++);
+    const {exact,counts} = copiesPerHundred(game.local);
     const ranks = i===0 ? null : [1+year.games.filter(g=>g.global>game.global).length,
       1+year.games.filter(g=>g.local[2]>game.local[2]).length];
     return {title:game.title,exact,counts,ranks};
