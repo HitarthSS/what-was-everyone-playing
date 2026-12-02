@@ -6,6 +6,9 @@
   --rule:#cccdc4;
   --red:#983a2d;
   --gray:#82867d;
+  --north:#315f88;
+  --europe:#346c5d;
+  --japan:#9a492f;
   --serif:Georgia,'Times New Roman',serif;
   --mono:ui-monospace,Menlo,Consolas,monospace;
   background:var(--paper);
@@ -86,10 +89,9 @@ svg text { font:12px var(--mono); fill:var(--sub); }
 .case-year { font:normal clamp(3rem,5.8vw,5.8rem)/1 var(--serif); letter-spacing:-.075em; }
 .case-heading p,.audience-sheet figcaption h3 { max-width:38ch; font:normal clamp(1.42rem,2.5vw,2.65rem)/1.14 var(--serif); letter-spacing:-.045em; text-wrap:pretty; }
 .network { height:clamp(228px,32vh,350px); position:relative; border-top:1px solid var(--rule); }
-.network svg,.node-layer { position:absolute; inset:0; width:100%; height:100%; }
-.network path { vector-effect:non-scaling-stroke; fill:none; stroke-width:1.7px; }
-.network .origin { stroke:#686d60; }
-.network .destination { stroke:var(--red);  }
+.network svg,.node-layer,.market-layer { position:absolute; inset:0; width:100%; height:100%; }
+.network path { vector-effect:non-scaling-stroke; fill:none; stroke:var(--market-color); stroke-width:2.4px; }
+.network path.unselected { stroke:#999d94; stroke-width:1.2px; }
 .column-label { position:absolute; top:8px; color:var(--sub); font:.75rem/1.12 var(--mono); }
 .column-console { left:0; }
 .column-market { left:31.4%; }
@@ -99,11 +101,15 @@ svg text { font:12px var(--mono); fill:var(--sub); }
 .network-node.platform { left:0; width:18.5%; text-align:center; display:flex; align-items:center; justify-content:center; flex-direction:column; }
 .platform img { width:min(100%,90px); height:44px; display:block; object-fit:cover; filter:grayscale(1); margin-bottom:.15rem; }
 .platform span { font:600 clamp(.75rem,1.4vw,1.05rem)/1.2 'Helvetica Neue',Arial,sans-serif; }
-.network-node.market { left:31.4%; width:21.1%; font-size:clamp(.83rem,1.55vw,1.22rem); font-weight:600; letter-spacing:-.025em; }
-.network-node.market span { padding-inline:.35rem; }
-.network-node.market::before,.network-node.game::before { content:''; position:absolute; left:0; top:50%; transform:translate(-50%,-50%); width:6px; height:6px; border-radius:50%; background:var(--ink); }
+.market-layer { pointer-events:none; }
+.network-node.market { left:31.4%; width:21.1%; min-height:44px; display:flex; align-items:center; gap:.38rem; padding:.15rem .25rem; text-align:left; pointer-events:auto; color:var(--market-color); font-size:clamp(.83rem,1.55vw,1.22rem); font-weight:600; line-height:1.15; letter-spacing:-.025em; }
+.network-node.market span { background:var(--paper); }
+.network-node.market[aria-pressed=true] span { background:none; }
+.network-node.market:hover span,.network-node.market[aria-pressed=true] span { text-decoration:underline; text-underline-offset:.2em; }
+.network-node.market[aria-pressed=true],#pick-ranks .selected-market { background:#eaeae2; }
+.network-node.selected-node span { font-weight:700; }
+.network-node.game::before { content:''; position:absolute; left:0; top:50%; transform:translate(-50%,-50%); width:6px; height:6px; border-radius:50%; background:var(--ink); }
 .network-node.game { left:65%; width:35%; font:normal clamp(1rem,2vw,1.9rem)/1.04 var(--serif); letter-spacing:-.035em; opacity:var(--reveal); }
-.network-node.game::before { background:var(--red); }
 .network-node.game span { padding-left:.55rem; text-wrap:balance; overflow-wrap:anywhere; }
 .ribbon-caption { display:flex; justify-content:space-between; gap:.6rem; color:var(--sub); font:.77rem/1.35 var(--mono); border-top:1px solid var(--rule); padding:.65rem 0 .2rem; }
 .year-ribbon { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)) minmax(0,1.43fr); gap:2px; }
@@ -121,10 +127,12 @@ svg text { font:12px var(--mono); fill:var(--sub); }
 #pick-ranks dd { margin:0; font:normal clamp(1.15rem,2.3vw,2rem)/1.2 var(--serif); }
 .rank-units { display:block; color:var(--sub); margin-top:.25rem; font-size:.75rem; }
 .rank-track { width:86%; height:6px; margin-top:.15rem; background:#dfdfd6; border-right:1px solid #81847b; }
-.rank-track i { display:block; height:100%; background:#65717a; transition:width .26s ease-out; }
-.local-first .rank-track i { background:var(--red); }
+#pick-ranks dt { display:flex; align-items:center; gap:.35rem; }
+#pick-ranks > div { padding:.2rem .3rem; }
+.rank-track i { display:block; height:100%; background:var(--market-color); transition:width .2s ease-out; }
+#pick-ranks .local-first dd { color:var(--market-color); font-weight:700; }
 @media(prefers-reduced-motion:reduce) { .rank-track i { transition:none; } }
-#pick-ranks .local-first dd,.record .hit { color:var(--red); }
+.record .hit { color:var(--market-color,var(--ink)); }
 .record { align-self:center; }
 .record figcaption { font-size:.93rem; line-height:1.35; margin-bottom:.55rem; }
 #match-record { width:100%; border-collapse:collapse; font:normal .84rem var(--mono); }
@@ -135,29 +143,31 @@ svg text { font:12px var(--mono); fill:var(--sub); }
 #match-record .win-total { font-size:.85rem; font-weight:600; }
 #match-record tr { border-bottom:1px solid var(--rule); }
 #match-record th,#match-record td { padding:.35rem 0; }
-.record-key { display:flex; gap:1.25rem; margin-top:.55rem; font-size:.78rem; color:var(--sub); }
+.record-key { display:flex; flex-wrap:wrap; gap:.35rem 1.25rem; margin-top:.55rem; font-size:.78rem; color:var(--sub); }
 .record-key b { margin-right:.15rem; }
 .closing h2 { margin-bottom:.8rem; }
+.closing p { max-width:38ch; }
 .closing { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); }
 @media(max-width:900px) { .closing { grid-template-columns:1fr; gap:1.2rem; } }
 .audience-sheet { padding-block:clamp(1rem,2.5vw,2rem); }
 .audience-sheet figcaption h3 { margin:.3rem 0 .55rem; }
 .share-legend { display:flex; gap:.5rem 1.3rem; flex-wrap:wrap; color:var(--sub); font-size:.88rem; }
-.share-legend i { width:.72rem; height:.72rem; display:inline-block; margin-right:.35rem; }
-.jp { background:var(--red); color:white; }
-.eu { background:#d4d2bb; color:var(--ink); }
-.na { background:#4a5a65; color:white; }
+.share-legend span { display:inline-flex; align-items:center; gap:.35rem; }
+.na { --market-color:var(--north); --market-shape:circle(48%); }
+.eu { --market-color:var(--europe); --market-shape:inset(5%); }
+.jp { --market-color:var(--japan); --market-shape:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.market-marker { display:inline-block; flex:0 0 auto; width:.68rem; height:.68rem; background:var(--market-color); clip-path:var(--market-shape); }
 #audience-rows { margin:1rem 0 .8rem; }
 .audience-row { padding:.6rem 0; }
 .audience-label { display:flex; align-items:baseline; justify-content:space-between; gap:.65rem; opacity:var(--visible); }
 .audience-label h4 { font:normal clamp(1.1rem,1.65vw,1.5rem)/1.2 var(--serif); letter-spacing:-.026em; }
 .audience-label h4 small { display:block; margin-top:.1rem; color:var(--sub); font:500 .76rem/1.25 var(--mono); }
-.audience-label strong { flex:none; font:600 .85rem var(--mono); color:var(--red); }
+.audience-label strong { flex:none; font:600 .85rem var(--mono); color:var(--japan); }
 .copy-bar { position:relative; display:flex; height:clamp(1.65rem,4vh,2.5rem); margin-top:.35rem; background:#eae9e2; }
 .bar-fill { display:flex; width:100%; opacity:var(--visible); }
-.copy-bar span { display:grid; place-content:center; font:.85rem var(--mono); }
-.copy-bar b { font-weight:500; opacity:var(--numbers); }
-.audience-label strong { opacity:var(--numbers); }
+.copy-bar span { display:grid; min-width:0; place-content:center; background:var(--market-color); color:white; font:.85rem var(--mono); }
+.copy-bar span + span { box-shadow:inset 1px 0 var(--paper); }
+.copy-bar b { font-weight:500; }
 .copy-bar::after { content:''; position:absolute; left:var(--benchmark); top:-.22rem; bottom:-.22rem; border-left:1px dashed var(--ink); }
 
 .exploration { border-top:1px solid var(--rule); }
@@ -244,7 +254,9 @@ footer p { max-width:83ch; margin:.7rem 0; font-size:.85rem; color:var(--sub); }
   .rank-units { flex-basis:100%; margin:0; }
   .pick-title span,#pick-ranks dt { font-size:.69rem; }
   #match-record { font-size:.72rem; }
-  #pick-ranks dt { white-space:nowrap; }
+  #pick-ranks dt { white-space:nowrap; gap:.25rem; }
+  #pick-ranks > div { padding-inline:.18rem; }
+  .market-marker { width:.55rem; height:.55rem; }
   .audience-label h4 { font-size:1.1rem; }
   .audience-label strong { font-size:.7rem; }
   .share-legend { font-size:.79rem; gap:.7rem; }

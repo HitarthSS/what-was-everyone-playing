@@ -1,9 +1,9 @@
 'use strict';
 
 const markets = [
-  {name:'North America', field:'NA_Sales'},
-  {name:'Europe', field:'EU_Sales'},
-  {name:'Japan', field:'JP_Sales'}
+  {name:'North America', field:'NA_Sales', key:'na'},
+  {name:'Europe', field:'EU_Sales', key:'eu'},
+  {name:'Japan', field:'JP_Sales', key:'jp'}
 ];
 const consoleNames = {
   '2600':'Atari 2600', GB:'Game Boy', PS:'PlayStation', PS2:'PlayStation 2', PS3:'PlayStation 3',
@@ -117,12 +117,13 @@ function buildTimeline(annual) {
     highlight(selected);
   }
   const scrollLength = ()=>runway.offsetHeight-sheet.offsetHeight;
+  const stickyTop = ()=>parseFloat(getComputedStyle(sheet).top);
   function jump(year) {
     highlight(year);
-    window.scrollBy({top:runway.getBoundingClientRect().top-8+(year-1980)/36*scrollLength(),behavior:'instant'});
+    window.scrollBy({top:runway.getBoundingClientRect().top-stickyTop()+(year-1980)/36*scrollLength(),behavior:'instant'});
   }
   function followScroll() {
-    const position = (8-runway.getBoundingClientRect().top)/scrollLength();
+    const position = (stickyTop()-runway.getBoundingClientRect().top)/scrollLength();
     const year = 1980 + Math.round(36*Math.max(0,Math.min(1,position)));
     if(year!==selected)highlight(year);
   }
@@ -265,16 +266,41 @@ function buildRegionalStory(annual,records) {
   ribbon.filter(d=>turningPoints[d.year]).classed('turning-point',true)
     .append('small').text(d=>turningPoints[d.year]);
   const ranks = d3.select('#pick-ranks').selectAll('div').data(markets).join('div');
-  ranks.append('dt').text(d=>d.name);
+  const rankLabels = ranks.attr('class',m=>m.key).append('dt');
+  rankLabels.append('i').attr('class','market-marker').attr('aria-hidden','true');
+  rankLabels.append('span').text(m=>m.name);
   ranks.append('dd');
   ranks.append('div').attr('class','rank-track').attr('aria-hidden','true').append('i');
   const path = d3.linkHorizontal().x(point=>point[0]).y(point=>point[1]);
   const lane = i=>25+29.5*i;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let active = '';
+  let active = '', selectedMarket = null;
+  const marketButtons = d3.select(network).select('.market-layer').selectAll('button').data(markets).join('button')
+    .attr('class',m=>'network-node market '+m.key).attr('type','button')
+    .attr('aria-pressed','false').attr('aria-controls','world-pick')
+    .style('top',(_,i)=>lane(i)+'%');
+  marketButtons.append('i').attr('class','market-marker').attr('aria-hidden','true');
+  marketButtons.append('span').text(m=>m.name);
+  function highlightMarket() {
+    marketButtons.attr('aria-pressed',item=>item===selectedMarket);
+    const routes = svg.selectAll('path').classed('unselected',edge=>selectedMarket && edge.market!==selectedMarket);
+    routes.filter(edge=>edge.market===selectedMarket).raise();
+    ranks.classed('selected-market',item=>item===selectedMarket);
+    layer.selectAll('.network-node').classed('selected-node',n=>selectedMarket && n.indices.includes(markets.indexOf(selectedMarket)));
+  }
+  marketButtons.on('click',(_,m)=>{
+    selectedMarket = selectedMarket===m ? null : m;
+    highlightMarket();
+  });
+  network.addEventListener('keydown',event=>{
+    if(event.key!=='Escape' || selectedMarket===null)return;
+    selectedMarket=null;
+    highlightMarket();
+  });
+
   function grouped(values,kind) {
     return Array.from(d3.group([0,1,2],i=>values[i]),([title,indices])=>({
-      title,kind,y:d3.mean(indices,lane)
+      title,kind,indices,y:d3.mean(indices,lane)
     }));
   }
   const stops = [0,1];
@@ -292,7 +318,7 @@ function buildRegionalStory(annual,records) {
         1998:'Tekken 3 wins worldwide without a local first.',
         2000:'Final Fantasy IX wins on combined sales.',
         2001:'A new console, three different bestsellers.',
-        2004:'Nine years without a shared best-selling game.',
+        2004:'Same leading console for nine years. No game ranked first in all three.',
         2012:'Two consoles share one best-selling game.'
       };
       byId('case-sentence').textContent = !revealed ? 'PlayStation leads all three markets.' :
@@ -306,7 +332,7 @@ function buildRegionalStory(annual,records) {
       ranks.select('.rank-track i').style('width',(_,i)=>(revealed?100*data.sharesOfLeader[i]:0)+'%');
       const platformsGrouped = grouped(platforms,'platform');
       const gamesGrouped = grouped(games,'game');
-      const nodes = [...platformsGrouped,...markets.map((m,i)=>({title:m.name,kind:'market',y:lane(i)})),...gamesGrouped];
+      const nodes = [...platformsGrouped,...gamesGrouped];
       layer.selectAll('.network-node').data(nodes,n=>n.kind+'-'+n.title).join(
         enter=>enter.append('div').attr('class',n=>'network-node '+n.kind).each(function(n){
           const label=d3.select(this);
@@ -315,16 +341,15 @@ function buildRegionalStory(annual,records) {
         })
       ).style('top',n=>n.y+'%').attr('title',n=>n.kind==='platform'?consoleName(n.title):n.title);
       function connect(group,kind,links){
-        const edges = group.selectAll('path').data(links).join('path').attr('class',kind);
-        const animate = revealed && !reducedMotion.matches && edges.attr('d');
-        (animate ? edges.transition().duration(260) : edges.interrupt()).attr('d',path);
+        group.selectAll('path').data(links,d=>d.market.key).join('path').attr('class',d=>kind+' '+d.market.key).attr('d',path);
       }
       connect(origins,'origin',platforms.map((code,i)=>({
-        source:[185,platformsGrouped.find(n=>n.title===code).y],target:[314,lane(i)]
+        market:markets[i],source:[185,platformsGrouped.find(n=>n.title===code).y],target:[314,lane(i)]
       })));
       connect(destinations,'destination',games.map((title,i)=>({
-        source:[525,lane(i)],target:[650,gamesGrouped.find(n=>n.title===title).y]
+        market:markets[i],source:[525,lane(i)],target:[650,gamesGrouped.find(n=>n.title===title).y]
       })));
+      highlightMarket();
       network.setAttribute('aria-label',year+' releases. '+markets.map((m,i)=>m.name+': '+consoleName(platforms[i])+(revealed?', '+games[i]:'')).join('. '));
     }
     const uncover = reducedMotion.matches ? Number(revealed) :
@@ -344,12 +369,14 @@ function buildMatchRecord(streak) {
     .attr('aria-label',d=>d.year).text(d=>'’'+String(d.year).slice(-2));
   header.append('th').attr('scope','col').text('Wins');
   const rows = record.append('tbody').selectAll('tr').data(markets).join('tr');
-  rows.append('th').attr('scope','row').text(d=>d.name);
+  const marketLabel = rows.attr('class',m=>m.key).append('th').attr('scope','row');
+  marketLabel.append('span').text(m=>m.name);
   rows.selectAll('td').data((_,i)=>streak.map(d=>d.ranks[i])).join('td')
     .classed('hit',rank=>rank===1).attr('title',rank=>'Local rank #'+rank)
     .each(function(rank){
       const cell=d3.select(this);
-      cell.append('span').attr('aria-hidden','true').text(rank===1?'●':'–');
+      if(rank===1)cell.append('i').attr('class','market-marker').attr('aria-hidden','true');
+      else cell.append('span').attr('aria-hidden','true').text('–');
       cell.append('span').attr('class','sr').text('Local rank #'+rank);
     });
   rows.append('td').attr('class','win-total').text((_,i)=>streak.filter(d=>d.ranks[i]===1).length+'/'+streak.length);
@@ -371,7 +398,6 @@ function buildAudienceStory(year) {
       1+year.games.filter(g=>g.local[2]>game.local[2]).length];
     return {title:game.title,exact,counts,ranks};
   });
-  const names = ['na','eu','jp'];
   const rows = d3.select('#audience-rows').selectAll('.audience-row').data(groups).join('div').attr('class','audience-row');
   const labels = rows.append('div').attr('class','audience-label');
   const heading=labels.append('h4').text(g=>g.title);
@@ -381,7 +407,7 @@ function buildAudienceStory(year) {
     .attr('aria-label',g=>g.title+', out of 100 copies: '+order.map(i=>g.counts[i]+' in '+markets[i].name).join(', '))
     .append('div').attr('class','bar-fill').each(function(g){
       const segments = d3.select(this).selectAll('span').data(order).join('span')
-        .attr('class',i=>names[i]).style('width',i=>g.exact[i]+'%');
+        .attr('class',i=>markets[i].key).style('width',i=>g.exact[i]+'%');
       segments.append('b').text(i=>g.exact[i]>=8?g.counts[i]:'');
       segments.attr('title',i=>markets[i].name+' '+share(g.exact[i]/100));
     });
@@ -392,11 +418,7 @@ function buildAudienceStory(year) {
     const current = Math.min(2,Math.floor(position+.43));
     rows.each(function(_,i){
       const draw = i===0 ? 1 : reducedMotion.matches ? Number(i<=current) : Math.min(1,Math.max(0,(position-i+1-.18)/.65));
-      this.style.setProperty('--visible',Math.min(1,draw*3));
-      const t = d3.easeCubicInOut(draw);
-      const row = d3.select(this);
-      row.selectAll('.bar-fill span').style('width',region=>(groups[0].exact[region]*(1-t)+groups[i].exact[region]*t)+'%');
-      this.style.setProperty('--numbers',Math.max(0,(draw-.82)/.18));
+      this.style.setProperty('--visible',draw);
       this.setAttribute('aria-hidden',String(draw===0));
     });
   });

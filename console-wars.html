@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f1">
   <title>Console Wars | A history of game sales</title>
-  <link rel="stylesheet" href="console-wars.css?v=compact">
+  <link rel="stylesheet" href="console-wars.css?v=market-links">
   <script defer src="vendor/d3.v7.min.js"></script>
-  <script defer src="console-wars.js"></script>
+  <script defer src="console-wars.js?v=market-links"></script>
 </head>
 <body>
   <a class="skip" href="#history">Skip to the timeline</a>
@@ -55,16 +55,17 @@
             <div><span class="eyebrow">Release year</span><strong class="case-year" id="case-year">1996</strong></div>
             <p id="case-sentence">PlayStation leads all three markets</p>
           </figcaption>
-          <div class="network" id="leader-network" role="img" aria-label="Regional console and game leaders">
+          <div class="network" id="leader-network" role="group" aria-label="Regional console and game leaders">
             <svg aria-hidden="true" preserveAspectRatio="none"></svg>
             <span class="column-label column-console">Leading console</span><span class="column-label column-market">Market</span><span class="column-label column-game">Bestseller on that console</span>
             <div class="node-layer" aria-hidden="true"></div>
+            <div class="market-layer" aria-label="Highlight a market"></div>
           </div>
           <div class="world-pick" id="world-pick">
             <div class="pick-title"><span id="pick-scope"></span><strong id="pick-title"></strong><small class="rank-units">Full bar = local bestseller’s sales</small></div>
             <dl id="pick-ranks" aria-label="Regional sales ranks of the worldwide bestseller"></dl>
           </div>
-          <div class="ribbon-caption">Scroll or select a release year</div>
+          <div class="ribbon-caption"><span>Scroll or select a year</span><span>Select a market to trace its route</span></div>
           <div class="year-ribbon" aria-label="Featured release years"></div>
         </figure>
       </div>
@@ -75,7 +76,7 @@
       <div class="story-run audience-run">
         <figure class="story-sheet audience-sheet">
           <figcaption><span class="eyebrow">2012 releases · Three markets</span><h3>Out of every 100 copies sold</h3></figcaption>
-          <div class="share-legend"><span><i class="jp"></i>Japan</span><span><i class="eu"></i>Europe</span><span><i class="na"></i>North America</span></div>
+          <div class="share-legend"><span><i class="market-marker jp" aria-hidden="true"></i>Japan</span><span><i class="market-marker eu" aria-hidden="true"></i>Europe</span><span><i class="market-marker na" aria-hidden="true"></i>North America</span></div>
           <div id="audience-rows"></div>
           <p class="reference-key"><i aria-hidden="true"></i> Japan’s share of all 2012 copies in these markets</p>
         </figure>
@@ -83,10 +84,10 @@
     </section>
 
     <section class="frame closing" aria-labelledby="ending">
-      <div><span class="eyebrow">1996–2004 · PlayStation and PlayStation 2</span><h2 id="ending">The worldwide bestseller never led in Japan.</h2></div>
+      <div><span class="eyebrow">1996–2004 · PlayStation and PlayStation 2</span><h2 id="ending">The worldwide bestseller never led in Japan.</h2><p>A console can lead everywhere while its biggest games find different audiences.</p></div>
       <figure class="record"><figcaption>Where did the console’s worldwide bestseller also rank first?</figcaption>
         <table id="match-record"><caption class="sr">Local results for the worldwide best-selling game on the shared leading console, by release year</caption></table>
-        <div class="record-key"><span><b class="hit" aria-hidden="true">●</b> Same bestseller</span><span><b aria-hidden="true">–</b> Different bestseller</span></div>
+        <div class="record-key"><span><b aria-hidden="true">●</b> Worldwide pick ranked first</span><span><b aria-hidden="true">–</b> Another game ranked first</span></div>
       </figure>
     </section>
     <div class="frame exploration"><details id="explorer"><summary>Find the audience for another game</summary>
@@ -107,7 +108,7 @@
   </main>
   <footer class="frame"><details><summary>Data and reading notes</summary>
     <p>Each year groups estimated lifetime software sales by the year a game was released. The file contains 16,323 dated game-platform records from 1980 to 2016. Early coverage is sparse, and later releases had less time to accumulate sales.</p>
-    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. Each line in the regional diagram connects a market to its highest-selling platform and the best-selling game on that platform. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
+    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. Each line in the regional diagram connects a market to its highest-selling platform and the best-selling game on that platform. Line color and the shape next to each market name identify the market. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
     <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. The multiplier divides a region’s share of the selected title by its share of all games released that year, before rounding. Worldwide totals also include sales elsewhere.</p>
     <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
   </details></footer>
