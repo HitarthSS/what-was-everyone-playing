@@ -20,7 +20,7 @@
       <div class="cover-text">
         <p class="eyebrow">Gaming history / 1980–2016</p>
         <h1>Console <br>Wars<span>.</span></h1>
-        <p class="deck">When the same console led in three markets, did people buy the same games?</p>
+        <p class="deck">Can a game rank first worldwide and finish second or third in every market we compare?</p>
         <a class="read" href="#history">Scroll through the years <span aria-hidden="true">↓</span></a>
       </div>
       <figure class="cover-photo">
@@ -30,57 +30,67 @@
     </header>
 
     <section class="frame section" id="history" aria-labelledby="history-heading">
-      <header class="section-head"><h2 id="history-heading">The battle for gaming dominance</h2><p>Scroll through 37 release years to see which console’s games sold the most copies worldwide.</p></header>
+      <header class="section-head"><h2 id="history-heading">Which console led worldwide?</h2></header>
       <p id="load-status" role="status">Loading game sales…</p>
       <div class="history-scroll">
         <figure class="history-sheet">
           <div class="figure-heading"><h3>Worldwide game sales</h3><span class="units">Millions of copies · by release year</span></div>
           <div class="history-layout">
-            <div class="history-plot"><svg id="timeline-chart" role="img" aria-label="Worldwide game sales by console and release year"></svg></div>
+            <div class="history-plot"><div class="period-key"><i aria-hidden="true"></i>1996–2004 · Shared console leader in all three markets</div><svg id="timeline-chart" role="img" aria-label="Worldwide game sales by console and release year"></svg></div>
             <aside class="year-file" aria-label="Selected year">
               <output id="year-value" for="year-range">1980</output><h4 id="leading-console"></h4>
               <div class="leader-total" id="leading-total"></div>
-              <p id="year-caption"></p>
+              <p id="year-caption"></p><a id="region-link" hidden></a>
             </aside>
           </div>
           <div class="scrubber"><span>1980</span><label class="sr" for="year-range">Release year</label><input type="range" id="year-range" min="1980" max="2016" step="1" value="1980"><span>2016</span></div>
-          <div class="milestones" aria-label="Jump to a milestone"><span>Milestones</span><button type="button" data-year="1989">1989 · Game Boy</button><button type="button" data-year="2004">2004 · PS2</button><button type="button" data-year="2010">2010 · Xbox 360</button></div>
+          <div class="milestones" aria-label="Jump to a milestone"><span>Milestones</span><button type="button" data-year="1998">1998 · Three local winners</button><button type="button" data-year="2004">2004 · Ninth shared lead</button><button type="button" data-year="2012">2012 · A hit crosses consoles</button></div>
         </figure>
       </div>
     </section>
 
     <section class="frame section" id="rankings" aria-labelledby="ranking-heading">
-      <header class="section-head"><h2 id="ranking-heading">What did people buy for the same console?</h2><p>From 1996 through 2004, one platform led game sales in North America, Europe and Japan every year.</p></header>
+      <header class="section-head"><h2 id="ranking-heading">Would the worldwide bestseller win locally?</h2></header>
       <div class="story-run regional-run">
         <figure class="story-sheet regional-sheet">
           <figcaption class="case-heading">
             <div><span class="eyebrow">Release year</span><strong class="case-year" id="case-year">1996</strong></div>
-            <p id="case-sentence">Games for the original PlayStation outsold every other platform’s releases in all three markets.</p>
+            <p id="case-sentence">PlayStation leads all three markets</p>
           </figcaption>
           <div class="network" id="leader-network" role="img" aria-label="Regional console and game leaders">
             <svg aria-hidden="true" preserveAspectRatio="none"></svg>
             <span class="column-label column-console">Leading console</span><span class="column-label column-market">Market</span><span class="column-label column-game">Bestseller on that console</span>
             <div class="node-layer" aria-hidden="true"></div>
           </div>
-          <div class="ribbon-caption"><span>Each dot is a different bestseller</span><span>Scroll or select a year</span></div>
+          <div class="world-pick" id="world-pick">
+            <div class="pick-title"><span id="pick-scope"></span><strong id="pick-title"></strong><small class="rank-units">Full bar = local bestseller’s sales</small></div>
+            <dl id="pick-ranks" aria-label="Regional sales ranks of the worldwide bestseller"></dl>
+          </div>
+          <div class="ribbon-caption">Scroll or select a release year</div>
           <div class="year-ribbon" aria-label="Featured release years"></div>
         </figure>
       </div>
     </section>
 
     <section class="frame section" id="regions" aria-labelledby="audience-heading">
-      <header class="section-head"><h2 id="audience-heading">Where did the copies go?</h2><p>What share of each 2012 hit sold in Japan?</p></header>
+      <header class="section-head"><h2 id="audience-heading">Where did the two hits sell?</h2></header>
       <div class="story-run audience-run">
         <figure class="story-sheet audience-sheet">
           <figcaption><span class="eyebrow">2012 releases · Three markets</span><h3>Out of every 100 copies sold</h3></figcaption>
           <div class="share-legend"><span><i class="jp"></i>Japan</span><span><i class="eu"></i>Europe</span><span><i class="na"></i>North America</span></div>
           <div id="audience-rows"></div>
-          <p id="audience-sentence"></p>
+          <p class="reference-key"><i aria-hidden="true"></i> Japan’s share of all 2012 copies in these markets</p>
         </figure>
       </div>
     </section>
 
-    <section class="frame closing" aria-labelledby="ending"><h2 id="ending">What worldwide sales leave out</h2><div><p>From 1996 through 2004, the markets shared a leading console every year and never shared its best-selling game.</p><p>For a publisher choosing its next release in Japan, knowing which games sold there answers a question a worldwide console ranking leaves open.</p></div></section>
+    <section class="frame closing" aria-labelledby="ending">
+      <div><span class="eyebrow">1996–2004 · PlayStation and PlayStation 2</span><h2 id="ending">The worldwide bestseller never led in Japan.</h2></div>
+      <figure class="record"><figcaption>Where did the console’s worldwide bestseller also rank first?</figcaption>
+        <table id="match-record"><caption class="sr">Local results for the worldwide best-selling game on the shared leading console, by release year</caption></table>
+        <div class="record-key"><span><b class="hit" aria-hidden="true">●</b> Same bestseller</span><span><b aria-hidden="true">–</b> Different bestseller</span></div>
+      </figure>
+    </section>
     <div class="frame exploration"><details id="explorer"><summary>Find the audience for another game</summary>
       <div class="audience-layout">
         <div class="lookup">
@@ -99,7 +109,7 @@
   </main>
   <footer class="frame"><details><summary>Data and reading notes</summary>
     <p>Each year groups estimated lifetime software sales by the year a game was released. The file contains 16,323 dated game-platform records from 1980 to 2016. Early coverage is sparse, and later releases had less time to accumulate sales.</p>
-    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. Each line in the regional diagram connects a market to its highest-selling platform and the best-selling game on that platform. Line width carries no sales information. The strip counts how many different game titles won across the three markets.</p>
+    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. Each line in the regional diagram connects a market to its highest-selling platform and the best-selling game on that platform. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
     <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. The multiplier divides a region’s share of the selected title by its share of all games released that year, before rounding. Worldwide totals also include sales elsewhere.</p>
     <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
   </details></footer>

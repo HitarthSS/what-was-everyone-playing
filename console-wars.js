@@ -16,11 +16,11 @@ const copies = value=>d3.format(',.2~f')(value/100)+'M';
 const share = value=>d3.format('.0%')(value);
 const normalize = text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 
+function sumSales(rows) {
+  return {global:d3.sum(rows,r=>r.global), local:markets.map((_,i)=>d3.sum(rows,r=>r.local[i]))};
+}
+
 function summarize(records) {
-  const sumSales = rows=>({
-    global:d3.sum(rows,r=>r.global),
-    local:markets.map((_,i)=>d3.sum(rows,r=>r.local[i]))
-  });
   return d3.rollup(records,rows=>{
     const platforms = d3.rollup(rows,sumSales,r=>r.platform);
     const games = d3.groups(rows,r=>r.title).map(([title,editions])=>({
@@ -42,8 +42,10 @@ const milestones = {
   1985:'Super Mario Bros. accounts for three quarters of this NES lineup.',
   1989:'Tetris helps put a handheld ahead of every home console.',
   1995:'PlayStation releases outsell Super Nintendo releases for the first time.',
-  2001:'PlayStation 2 takes the lead from the original PlayStation.',
-  2004:'This is the highest worldwide release-year total in the file.',
+  1996:'PlayStation begins a run of nine release years in which the same console leads all three markets.',
+  1998:'Tekken 3 leads worldwide on PlayStation.',
+  2001:'All three markets move from PlayStation to PlayStation 2 as their leading console.',
+  2004:'PlayStation 2 closes a nine-year run of shared console leaders.',
   2006:'Wii releases take the lead in the year of Wii Sports.',
   2010:'Xbox 360 releases move ahead of both the Wii and PlayStation 3.',
   2012:'North America and Europe share a best-selling game on different leading consoles.',
@@ -55,6 +57,8 @@ function buildTimeline(annual) {
   const sheet = runway.querySelector('figure');
   const slider = byId('year-range');
   const svg = d3.select('#timeline-chart');
+  const sharedRun = svg.append('rect').attr('fill','#e9e8dd');
+  sharedRun.append('title').text('1996–2004 · Same leading console in North America, Europe and Japan');
   const grid = svg.append('g'), axis = svg.append('g');
   const winners = Array.from(new Set(years.map(year=>annual.get(year).winner)));
   const series = winners.map(code=>({code,points:years.map(year=>({
@@ -68,11 +72,14 @@ function buildTimeline(annual) {
   const y = d3.scaleLinear().domain([0,d3.max(series,s=>d3.max(s.points,p=>p.value))]).nice(5);
   const trace = d3.line().defined(p=>p.value!==undefined).x(p=>x(p.year)).y(p=>y(p.value)).curve(d3.curveMonotoneX);
   const buttons = d3.selectAll('.milestones button');
+  const datesOfInterest = svg.append('g').selectAll('circle').data(buttons.nodes().map(b=>+b.dataset.year))
+    .join('circle').attr('r',3.5).attr('stroke','var(--ink)').attr('fill','var(--paper)').attr('stroke-width',1.5);
+  datesOfInterest.append('title').text(year=>year+' · '+milestones[year]);
   let selected = 1980;
 
   function highlight(year) {
     selected = year;
-    const {winner,platforms,games} = annual.get(year);
+    const {winner,platforms} = annual.get(year);
     const sales = platforms.get(winner).global;
     lines.attr('stroke',d=>d.code===winner?'var(--red)':'#a1a39a')
       .attr('stroke-width',d=>d.code===winner?3:1.35);
@@ -82,7 +89,11 @@ function buildTimeline(annual) {
     byId('year-value').textContent = year;
     byId('leading-console').textContent = consoleName(winner);
     byId('leading-total').textContent = copies(sales)+' copies';
-    byId('year-caption').textContent = milestones[year] || games[0].title+' was the best-selling release worldwide across platforms.';
+    const regionalLink = byId('region-link');
+    regionalLink.hidden = !(year>=1996 && year<=2004 || year===2012);
+    regionalLink.href = '#regional-'+year;
+    regionalLink.textContent = 'See the '+year+' regional winners';
+    byId('year-caption').textContent = milestones[year] || '';
     svg.attr('aria-label',consoleName(winner)+' leads worldwide for '+year+' releases with '+copies(sales)+' estimated copies.');
     slider.value = year;
     buttons.attr('aria-pressed',function(){return Number(this.dataset.year)===year;});
@@ -90,6 +101,9 @@ function buildTimeline(annual) {
   function layout() {
     const {width,height} = svg.node().getBoundingClientRect();
     x.range([32,width-17]); y.range([height-26,12]);
+    sharedRun.attr('x',x(1995.5)).attr('width',x(2004.5)-x(1995.5)).attr('y',8).attr('height',height-34);
+    datesOfInterest.attr('cx',x).attr('cy',year=>y(annual.get(year).platforms.get(annual.get(year).winner).global));
+    marker.raise();
     const ticks = y.ticks(width<500?4:5);
     grid.selectAll('line').data(ticks).join('line').attr('class','gridline')
       .attr('x1',32).attr('x2',width-17).attr('y1',y).attr('y2',y);
@@ -221,14 +235,20 @@ function buildRegionalStory(annual,records) {
   const dates = [...d3.range(1996,2005),2012];
   const byYear = d3.group(records,r=>r.year);
   const cases = dates.map(year=>{
-    const platforms = annual.get(year).regions.map(r=>r.leader);
-    const games = platforms.map((code,i)=>{
-      const rows = byYear.get(year).filter(r=>r.platform===code);
-      const titles = d3.rollup(rows,eds=>d3.sum(eds,e=>e.local[i]),r=>r.title);
-      return d3.greatest(titles,entry=>entry[1])[0];
-    });
-    return {year,platforms,games,count:new Set(games).size};
+    const cohort = annual.get(year);
+    const platforms = cohort.regions.map(r=>r.leader);
+    const onPlatform = d3.rollup(byYear.get(year),rows=>
+      Array.from(d3.rollup(rows,sumSales,r=>r.title),([title,sales])=>({title,...sales})),r=>r.platform);
+    const games = platforms.map((code,i)=>d3.greatest(onPlatform.get(code),g=>g.local[i]).title);
+    const sharedConsole = new Set(platforms).size===1;
+    const pool = sharedConsole ? onPlatform.get(platforms[0]) : cohort.games;
+    const world = d3.greatest(pool,g=>g.global);
+    const ranks = markets.map((_,i)=>1+pool.filter(g=>g.local[i]>world.local[i]).length);
+    const sharesOfLeader = markets.map((_,i)=>world.local[i]/d3.max(pool,g=>g.local[i]));
+    return {year,platforms,games,world,ranks,sharesOfLeader,sharedConsole};
   });
+  const streak = cases.filter(d=>d.sharedConsole);
+  buildMatchRecord(streak);
   const run = document.querySelector('.regional-run');
   const network = byId('leader-network');
   const layer = d3.select(network).select('.node-layer');
@@ -239,10 +259,15 @@ function buildRegionalStory(annual,records) {
   const destinations = svg.append('g').attr('clip-path','url(#game-reveal)');
   const photos = {PS:'ps1',PS2:'ps2',X360:'x360',PS3:'ps3','3DS':'3DS'};
   const ribbon = d3.select('.year-ribbon').selectAll('button').data(cases).join('button')
-    .attr('type','button').attr('aria-label',d=>d.year+', '+d.count+' distinct regional bestsellers');
-  ribbon.append('span').attr('class','title-tally').attr('aria-hidden','true')
-    .selectAll('i').data(d=>d3.range(d.count)).join('i');
-  ribbon.append('span').attr('class','ribbon-year').text(d=>d.year);
+    .attr('type','button').attr('id',d=>'regional-'+d.year).attr('aria-label',d=>'View '+d.year+' releases');
+  const turningPoints = {1998:'Three local winners',2004:'Ninth shared lead',2012:'Shared hit'};
+  ribbon.append('span').text(d=>d.year);
+  ribbon.filter(d=>turningPoints[d.year]).classed('turning-point',true)
+    .append('small').text(d=>turningPoints[d.year]);
+  const ranks = d3.select('#pick-ranks').selectAll('div').data(markets).join('div');
+  ranks.append('dt').text(d=>d.name);
+  ranks.append('dd');
+  ranks.append('div').attr('class','rank-track').attr('aria-hidden','true').append('i');
   const path = d3.linkHorizontal().x(point=>point[0]).y(point=>point[1]);
   const lane = i=>25+29.5*i;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -252,8 +277,10 @@ function buildRegionalStory(annual,records) {
       title,kind,y:d3.mean(indices,lane)
     }));
   }
+  const stops = [0,1];
+  for(const d of cases.slice(0,-1))stops.push(stops.at(-1)+(turningPoints[d.year] ? 1.8 : 1));
   function render(position) {
-    const step = Math.min(cases.length,Math.floor(position+.004));
+    const step = d3.bisectRight(stops,position+.004)-1;
     const data = cases[Math.max(0,step-1)];
     const {year,platforms,games} = data;
     const revealed = step>0;
@@ -261,16 +288,22 @@ function buildRegionalStory(annual,records) {
     if(key!==active){
       active=key;
       byId('case-year').textContent=year;
-      const sentence = {
-        1996:'Crash Bandicoot led in North America and Europe, while PaRappa the Rapper led in Japan.',
-        1998:'For the first time in this run, each market had its own PlayStation bestseller.',
-        2001:'PlayStation 2 took the lead in all three markets, with a different best-selling game in each.',
-        2004:'For the ninth year running, the markets shared a leading console and disagreed on its best-selling game.',
-        2012:'The pattern flipped in 2012, when North America and Europe shared a bestseller on different leading consoles.'
+      const headlines = {
+        1998:'Tekken 3 wins worldwide without a local first.',
+        2000:'Final Fantasy IX wins on combined sales.',
+        2001:'A new console, three different bestsellers.',
+        2004:'Nine years without a shared best-selling game.',
+        2012:'Two consoles share one best-selling game.'
       };
-      byId('case-sentence').textContent = !revealed ? 'The original PlayStation led game sales in all three markets for 1996 releases.' :
-        sentence[year] || (data.count===2 ? games[0]+' led in North America and Europe, while '+(shortTitles[games[2]]||games[2])+' led in Japan.' : 'Each market had a different best-selling game on the original PlayStation.');
-      ribbon.attr('aria-current',d=>d.year===year?'step':null).classed('ahead',d=>d.year>year || !revealed);
+      byId('case-sentence').textContent = !revealed ? 'PlayStation leads all three markets.' :
+        headlines[year] || 'North America and Europe share a bestseller.';
+      ribbon.attr('aria-current',d=>d.year===year?'step':null);
+      byId('pick-scope').textContent = data.sharedConsole ? 'Worldwide #1 on '+consoleName(platforms[0]) : 'Worldwide #1 across platforms';
+      byId('pick-title').textContent=data.world.title;
+      ranks.select('dd').text((_,i)=>revealed?'#'+data.ranks[i]:'—');
+      ranks.classed('local-first',(_,i)=>revealed && data.ranks[i]===1)
+        .attr('aria-label',(m,i)=>revealed ? m.name+', rank '+data.ranks[i]+', '+share(data.sharesOfLeader[i])+' of the local bestseller’s copies' : m.name);
+      ranks.select('.rank-track i').style('width',(_,i)=>(revealed?100*data.sharesOfLeader[i]:0)+'%');
       const platformsGrouped = grouped(platforms,'platform');
       const gamesGrouped = grouped(games,'game');
       const nodes = [...platformsGrouped,...markets.map((m,i)=>({title:m.name,kind:'market',y:lane(i)})),...gamesGrouped];
@@ -299,8 +332,27 @@ function buildRegionalStory(annual,records) {
     revealClip.attr('width',126*uncover);
     network.style.setProperty('--reveal',uncover);
   }
-  const jump = scrollStory(run,cases.length+.7,render);
-  ribbon.on('click',(_,d)=>jump(cases.indexOf(d)+1));
+  const jump = scrollStory(run,stops.at(-1)+1.4,render);
+  ribbon.on('click',(_,d)=>jump(stops[cases.indexOf(d)+1]));
+}
+
+function buildMatchRecord(streak) {
+  const record = d3.select('#match-record');
+  const header = record.append('thead').append('tr');
+  header.append('th').attr('scope','col').text('Market');
+  header.selectAll('th.year').data(streak).join('th').attr('class','year').attr('scope','col')
+    .attr('aria-label',d=>d.year).text(d=>'’'+String(d.year).slice(-2));
+  header.append('th').attr('scope','col').text('Wins');
+  const rows = record.append('tbody').selectAll('tr').data(markets).join('tr');
+  rows.append('th').attr('scope','row').text(d=>d.name);
+  rows.selectAll('td').data((_,i)=>streak.map(d=>d.ranks[i])).join('td')
+    .classed('hit',rank=>rank===1).attr('title',rank=>'Local rank #'+rank)
+    .each(function(rank){
+      const cell=d3.select(this);
+      cell.append('span').attr('aria-hidden','true').text(rank===1?'●':'–');
+      cell.append('span').attr('class','sr').text('Local rank #'+rank);
+    });
+  rows.append('td').attr('class','win-total').text((_,i)=>streak.filter(d=>d.ranks[i]===1).length+'/'+streak.length);
 }
 
 function buildAudienceStory(year) {
@@ -309,18 +361,21 @@ function buildAudienceStory(year) {
   const all = {title:'All 2012 releases',local:year.regions.map(r=>r.total)};
   const games = [all,findGame('Call of Duty: Black Ops II'),findGame('Animal Crossing: New Leaf')];
   const order = [2,1,0];
-  const groups = games.map(game=>{
+  const groups = games.map((game,i)=>{
     const total = d3.sum(game.local);
     const exact = game.local.map(n=>100*n/total);
     const counts = exact.map(Math.floor);
     const byRemainder = d3.sort([0,1,2],i=>counts[i]-exact[i]);
     byRemainder.slice(0,100-d3.sum(counts)).forEach(i=>counts[i]++);
-    return {title:game.title,exact,counts};
+    const ranks = i===0 ? null : [1+year.games.filter(g=>g.global>game.global).length,
+      1+year.games.filter(g=>g.local[2]>game.local[2]).length];
+    return {title:game.title,exact,counts,ranks};
   });
   const names = ['na','eu','jp'];
   const rows = d3.select('#audience-rows').selectAll('.audience-row').data(groups).join('div').attr('class','audience-row');
   const labels = rows.append('div').attr('class','audience-label');
-  labels.append('h4').text(g=>g.title);
+  const heading=labels.append('h4').text(g=>g.title);
+  heading.filter(g=>g.ranks).append('small').text(g=>'#'+g.ranks[0]+' worldwide · #'+g.ranks[1]+' in Japan');
   labels.append('strong').text(g=>g.counts[2]+' in Japan');
   rows.append('div').attr('class','copy-bar').attr('role','img')
     .attr('aria-label',g=>g.title+', out of 100 copies: '+order.map(i=>g.counts[i]+' in '+markets[i].name).join(', '))
@@ -332,13 +387,7 @@ function buildAudienceStory(year) {
     });
   const benchmark = groups[0].exact[2];
   byId('audience-rows').style.setProperty('--benchmark',benchmark+'%');
-  const captions = [
-    'The dashed line marks Japan’s share of all 2012 releases, about one copy in six across these markets.',
-    'For Black Ops II, three copies in every hundred sold in Japan.',
-    'For Animal Crossing, Japan accounted for half the copies, over three times its share of the three-market total.'
-  ];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let active = -1;
   scrollStory(run,2.5,position=>{
     const current = Math.min(2,Math.floor(position+.43));
     rows.each(function(_,i){
@@ -350,10 +399,6 @@ function buildAudienceStory(year) {
       this.style.setProperty('--numbers',Math.max(0,(draw-.82)/.18));
       this.setAttribute('aria-hidden',String(draw===0));
     });
-    if(current!==active){
-      active=current;
-      byId('audience-sentence').textContent=captions[active];
-    }
   });
 }
 
@@ -369,7 +414,18 @@ d3.csv('data/vgsales.csv',row=>{
   buildRegionalStory(annual,records);
   buildAudienceStory(annual.get(2012));
   buildAudience(annual);
-  if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  function followAnchor() {
+    const target = byId(location.hash.slice(1));
+    if(target?.matches('.year-ribbon button'))target.click();
+    else target?.scrollIntoView();
+  }
+  byId('region-link').addEventListener('click',event=>{
+    event.preventDefault();
+    history.pushState(null,'',event.currentTarget.hash);
+    followAnchor();
+  });
+  window.addEventListener('hashchange',followAnchor);
+  followAnchor();
 }).catch(error=>{
   console.error(error);
   byId('load-status').textContent='The sales data could not load. Reload the page to try again.';
