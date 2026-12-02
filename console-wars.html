@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1120">
+  <title>Console Wars · A history of game sales</title>
+  <link rel="stylesheet" href="generations.css">
+  <link rel="stylesheet" href="console-wars.css">
+  <script defer src="vendor/d3.v7.min.js"></script>
+  <script defer src="game-sales.js"></script>
+  <script defer src="regional-games.js"></script>
+  <script defer src="console-wars.js"></script>
+</head>
+<body>
+  <header class="edition-nav wrap">
+    <a class="wordmark" href="index.html">Game sales</a>
+    <nav aria-label="Chapters"><a href="#history">Timeline</a><a href="#rankings">Regions</a><a href="#regions">Find a game</a></nav>
+  </header>
+  <main>
+    <header class="cover">
+      <img src="images/defaultgame.jpg" alt="" fetchpriority="high">
+      <div class="wrap cover-inner">
+        <p class="kicker">An interactive journey through gaming history</p>
+        <h1>Console Wars</h1>
+        <h2>The world plays, but not everyone plays the same game.</h2>
+        <p class="cover-intro">From the rise of Nintendo to the battle between PlayStation and Xbox, explore how the gaming industry has evolved and how its biggest successes tell different stories worldwide.</p>
+        <a class="begin" href="#history">Explore the timeline</a>
+        <p class="coverage">1980–2016 <span>·</span> North America <span>·</span> Europe <span>·</span> Japan</p>
+      </div>
+    </header>
+    <div class="wrap">
+      <section id="history" class="chapter">
+        <header class="chapter-head"><h2>The battle for gaming dominance</h2><p>Scroll through release years to see which generation’s games sold the most.</p></header>
+        <div id="history-runway"><div class="history-stage">
+        <figure class="history-figure">
+          <figcaption><div><span class="kicker">Estimated copies in millions</span><h3 id="history-leader">Loading sales…</h3></div><label>Market<select id="history-market"></select></label></figcaption>
+          <svg id="history-chart" role="img" aria-label="Worldwide game sales by console and release year"></svg>
+          <div id="history-key"></div>
+          <div class="history-controls">
+            <output id="history-value" for="history-year">1980</output>
+            <label class="sr" for="history-year">Timeline release year</label>
+            <input id="history-year" type="range" min="1980" max="2016" value="1980">
+            <button id="play-history" type="button">Play years</button>
+          </div>
+        </figure>
+        <div class="milestones" aria-label="Timeline milestones">
+          <button type="button" data-year="1989"><b>1989</b><span>Game Boy takes the lead</span></button>
+          <button type="button" data-year="2004"><b>2004</b><span>The PS2 peaks</span></button>
+          <button type="button" data-year="2006"><b>2006</b><span>Wii moves ahead</span></button>
+          <button type="button" data-year="2010"><b>2010</b><span>Xbox 360 leads</span></button>
+        </div>
+        </div></div>
+        <p class="bridge">A console could lead worldwide while a different game topped the charts in every market.</p>
+      </section>
+      <section id="rankings" class="chapter">
+        <header class="chapter-head"><h2>What topped the charts?</h2><p>Follow each market’s line to its best-selling game, or select a title to explore its audience.</p></header>
+        <div class="ranking-layout">
+          <div class="ranking-summary">
+            <label>Compare release year<select id="ranking-year"></select></label>
+            <div class="agreement"><strong id="platform-count">—</strong><span>leading consoles</span></div>
+            <div class="agreement"><strong id="game-count">—</strong><span>best-selling games</span></div>
+            <small id="coverage-note"></small>
+          </div>
+          <figure class="ranking-figure">
+            <figcaption id="leaders-year" class="kicker"></figcaption>
+            <div class="leader-columns"><span>Market / leading console</span><span>Best-selling game</span></div>
+            <div class="leader-flow"><div id="leader-markets"></div><svg id="leader-paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><div id="leader-games"></div></div>
+          </figure>
+        </div>
+        <p class="bridge">A ranking shows which titles came first, but what share of a game’s audience actually came from each place?</p>
+      </section>
+      <section id="regions" class="chapter">
+        <header class="chapter-head"><h2>Beyond the bestseller</h2><p>Pick a game you recognize to see where it sold unusually well for its release year.</p></header>
+        <div class="audience-layout">
+          <div class="audience-lookup">
+            <label for="game-search">Find a game across all years</label>
+            <input id="game-search" type="search" list="game-options" placeholder="Search by game title" autocomplete="off"><datalist id="game-options"></datalist>
+            <div class="region-controls"><label>Release year<select id="regional-year"></select></label><label>Game<select id="regional-game"></select></label></div>
+            <div class="audience-finding" role="status"><span class="kicker">Largest relative share</span><strong id="audience-ratio">—</strong><p id="regional-note"></p></div>
+          </div>
+          <div class="audience-chart">
+            <h3>Where 100 copies sold</h3>
+            <figure id="copy-chart"><figcaption class="sr">Share of copies in North America, Europe, and Japan</figcaption></figure>
+            <div id="regional-details"></div>
+          </div>
+        </div>
+        <p class="bridge">For a publisher deciding where to translate, market, or distribute a game, the regional breakdown adds something a worldwide total can’t.</p>
+      </section>
+      <section class="chapter conclusion">
+        <header class="chapter-head"><h2>Where a game finds its audience</h2><p>Global sales tell us how much a game sold. Regional sales give us a better understanding of where it found its audience.</p></header>
+        <div class="final-comparison">
+          <a href="#rankings" data-compare="2004"><b>2004</b><strong>One console, three games</strong><span>PlayStation 2 led all three markets, and each had a different best-selling title.</span></a>
+          <a href="#rankings" data-compare="2012"><b>2012</b><strong>Three consoles, two games</strong><span>North America and Europe put the same game first on different consoles.</span></a>
+        </div>
+      </section>
+      <noscript>This visualization requires JavaScript to draw the charts.</noscript>
+      <p id="edition-status" role="status"></p>
+    </div>
+  </main>
+  <footer><div class="wrap"><details><summary>Data notes and sources</summary>
+    <p>Each year groups estimated lifetime software sales by release year. The timeline shows every platform that led the selected market in at least one year. A gap means the dataset lists no release for that platform and year.</p>
+    <p>Game rankings combine platform versions with the same title and release year. The audience comparison uses North America, Europe, and Japan only. The multiplier divides the region’s share of the selected game by its share of all games from that year, using unrounded estimates.</p>
+    <p>The file contains 16,323 dated records from 1980–2016. Early coverage is sparse and the newest releases had less time to accumulate sales.</p>
+    <div class="links"><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Data source</a><a href="data/vgsales.csv">Download CSV</a><a href="index.html">Original edition</a></div>
+  </details></div></footer>
+</body>
+</html>

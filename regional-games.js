@@ -1,4 +1,4 @@
-function setupRegionalGames(rows, openMarket) {
+function setupRegionalGames(rows, openMarket, {highlightAudience = false, searchInput} = {}) {
   const cohorts = d3.rollup(rows, releases => {
     const games = d3.groups(releases, d => d.Name).map(([title, versions]) => {
       const sales = regions.map(key => d3.sum(versions, d => Math.round(d[key] * 100)));
@@ -81,6 +81,15 @@ function setupRegionalGames(rows, openMarket) {
       group.select('span').text(sales ? copies(sales/100)+' copies'+versionLabel : '');
     });
     const baseline = hundred(cohort.totals), selected = hundred(game.sales);
+    if (highlightAudience) {
+      const marketTotal = d3.sum(cohort.totals);
+      const ratios = cohort.totals.map((total,i)=>total && game.total ? (game.sales[i]/game.total)/(total/marketTotal) : 0);
+      const i = d3.maxIndex(ratios), ratio = ratios[i];
+      id('audience-ratio').textContent = game.total ? d3.format('.2~f')(ratio)+'×' : '—';
+      id('regional-note').textContent = !game.total ? 'No copies recorded in these three markets.' :
+        markets[regions[i]]+' accounted for '+fraction(game.sales[i]/game.total)+' of this game’s copies and '+fraction(cohort.totals[i]/marketTotal)+' of all copies from '+yearInput.value+'.';
+      return;
+    }
     const i = d3.maxIndex(selected.map((n,i)=>n-baseline[i]));
     id('regional-note').textContent = !game.total ? 'This title has no recorded copies in these three markets.' :
       selected.every((n,i)=>n===baseline[i]) ? game.title+' follows the same regional split as all '+yearInput.value+' releases to the nearest copy.' :
@@ -97,6 +106,24 @@ function setupRegionalGames(rows, openMarket) {
   }
   yearInput.onchange = () => show(+yearInput.value,undefined,true);
   gameInput.onchange = () => update(true);
+  if (searchInput) {
+    const choices = new Map();
+    for (const [year,cohort] of cohorts) {
+      for (const game of cohort.games) choices.set(game.title+' · '+year,[year,game.title]);
+    }
+    const normalize = text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const titles = Array.from(choices.keys()).sort().map(label=>[label,normalize(label)]);
+    const list = d3.select(searchInput.list);
+    searchInput.oninput = () => {
+      const query = normalize(searchInput.value.trim());
+      const matches = query ? titles.filter(([,key])=>key.includes(query)).slice(0,30) : [];
+      list.selectAll('option').data(matches).join('option').attr('value',d=>d[0]);
+      if (choices.has(searchInput.value)) {
+        show(...choices.get(searchInput.value),true);
+        searchInput.value = '';
+      }
+    };
+  }
   const marketY = i => (i+.5)*100/regions.length;
   const marketNodes = d3.select('#leader-markets').selectAll('button').data(regions).join('button')
     .attr('type','button').style('top',(_,i)=>marketY(i)+'%');
@@ -125,6 +152,7 @@ function setupRegionalGames(rows, openMarket) {
       .attr('href','#regions').style('top',d=>destinations.get(d[0])+'%')
       .attr('aria-label',([title,entries])=>title+' · '+entries.map(d=>markets[regions[d.i]]).join(', ')+'. Compare regional sales.')
       .text(d=>d[0]).on('click',(_,[title])=>show(y,title));
+    return groups.length;
   }
   show(2012,'Animal Crossing: New Leaf');
   return {show, drawLeaders};
