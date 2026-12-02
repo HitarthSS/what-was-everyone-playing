@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f1">
   <title>Console Wars | A history of game sales</title>
-  <link rel="stylesheet" href="console-wars.css?v=market-links">
+  <link rel="stylesheet" href="console-wars.css?v=game-finder">
   <script defer src="vendor/d3.v7.min.js"></script>
-  <script defer src="console-wars.js?v=market-links"></script>
+  <script defer src="console-wars.js?v=game-finder"></script>
 </head>
 <body>
   <a class="skip" href="#history">Skip to the timeline</a>
   <header class="mast frame">
     <a class="mast-title" href="index.html">Game sales</a>
-    <nav aria-label="Article"><a href="#history">Timeline</a><a href="#rankings">Regions</a><a href="#regions">Audiences</a></nav>
+    <nav aria-label="Article"><a href="#history">Timeline</a><a href="#rankings">Regions</a><a href="#regions">Audiences</a><a href="#explorer">Find a game</a></nav>
   </header>
   <main>
     <header class="cover frame">
@@ -62,7 +62,7 @@
             <div class="market-layer" aria-label="Highlight a market"></div>
           </div>
           <div class="world-pick" id="world-pick">
-            <div class="pick-title"><span id="pick-scope"></span><strong id="pick-title"></strong><small class="rank-units">Full bar = local bestseller’s sales</small></div>
+            <div class="pick-title"><span id="pick-scope"></span><strong><a href="#explorer" id="pick-title"></a></strong><small class="rank-units">Full bar = local bestseller’s sales</small></div>
             <dl id="pick-ranks" aria-label="Regional sales ranks of the worldwide bestseller"></dl>
           </div>
           <div class="ribbon-caption"><span>Scroll or select a year</span><span>Select a market to trace its route</span></div>
@@ -90,27 +90,35 @@
         <div class="record-key"><span><b aria-hidden="true">●</b> Worldwide pick ranked first</span><span><b aria-hidden="true">–</b> Another game ranked first</span></div>
       </figure>
     </section>
-    <div class="frame exploration"><details id="explorer"><summary>Find the audience for another game</summary>
+    <section class="frame exploration" id="explorer" aria-labelledby="finder-heading">
+      <h2 id="finder-heading" tabindex="-1">Find the audience for another game</h2>
       <div class="audience-layout">
         <div class="lookup">
-          <label class="eyebrow" for="find-title">Game title</label>
-          <input id="find-title" type="search" placeholder="Search titles, e.g. Mario Kart" autocomplete="off" aria-controls="search-results">
-          <div id="search-results" hidden></div>
-          <div class="selection"><span id="game-year" class="eyebrow"></span><h3 id="game-name"></h3><output id="relative-share"></output><p id="share-note" role="status"></p></div>
+          <label for="find-title">Search by game title</label>
+          <div class="search-field">
+            <input id="find-title" type="search" placeholder="e.g. Mario Kart" autocomplete="off" aria-controls="search-results">
+            <div id="search-results" hidden></div>
+          </div>
+          <div class="examples" role="group" aria-label="Try a 2012 release"><p>Try a 2012 release</p></div>
         </div>
         <figure class="audience-plot">
-          <figcaption><h3>Share of copies sold</h3><p>Among North America, Europe and Japan</p></figcaption>
-          <div class="legend"><span><i class="game-swatch"></i>Selected game</span><span><i class="all-swatch"></i>All games from that year</span></div>
-          <div id="share-chart"></div>
+          <figcaption><span id="game-year" class="eyebrow"></span><h3 id="game-name"></h3></figcaption>
+          <table id="share-chart">
+            <caption class="sr">Regional share of copies sold for this game and for all games from the same release year, across the three markets</caption>
+            <thead><tr><th scope="col">Market</th><th scope="col"><span class="sr">Sales share, from 0 to 100 percent</span><span class="share-axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></span></th><th scope="col">Game</th><th scope="col">Year</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="legend"><span><i class="game-swatch"></i>Selected game</span><span><i class="year-tick"></i>All games from that year</span></div>
+          <p id="share-note" role="status"></p>
         </figure>
       </div>
-    </details></div>
+    </section>
   </main>
   <footer class="frame"><details><summary>Data and reading notes</summary>
     <p>Each year groups estimated lifetime software sales by the year a game was released. The file contains 16,323 dated game-platform records from 1980 to 2016. Early coverage is sparse, and later releases had less time to accumulate sales.</p>
-    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. Each line in the regional diagram connects a market to its highest-selling platform and the best-selling game on that platform. Line color and the shape next to each market name identify the market. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
-    <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. The multiplier divides a region’s share of the selected title by its share of all games released that year, before rounding. Worldwide totals also include sales elsewhere.</p>
-    <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
+    <p>The timeline includes platforms that led worldwide in at least one year. Each line stops where no release was recorded. The regional diagram connects each market to its highest-selling platform and the best-selling game on that platform. The globes locate North America and Europe. Line color identifies the market. Line width carries no sales information. For 1996–2004 the worldwide pick is the leading console’s best-selling game worldwide for that release year. Each of three regional first places counts as one comparison. The 2012 comparison combines platforms and is separate from the nine-year count. Tied sales share a rank.</p>
+    <p>Audience comparisons combine versions with identical titles and release years across all platforms. Bar lengths use unrounded shares of the three-market total. Displayed copies per 100 are rounded together to sum to 100. In the finder, each tick marks that market’s share of all games released that year. Worldwide totals also include sales elsewhere.</p>
+    <p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Dataset</a> · <a href="data/vgsales.csv">Download CSV</a> · <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/">Locator geography by Natural Earth</a> · <a href="index.html">Original visualization</a> · <a href="https://github.com/HitarthSS/what-was-everyone-playing">Project repository</a></p>
   </details></footer>
   <noscript>Enable JavaScript to explore the charts.</noscript>
 </body>

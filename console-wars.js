@@ -143,12 +143,18 @@ function buildTimeline(annual) {
 function buildAudience(annual) {
   const index = Array.from(annual.values()).flatMap(year=>year.games).sort((a,b)=>b.global-a.global);
   const input = byId('find-title'), results = byId('search-results');
-  const rows = d3.select('#share-chart').selectAll('div.share-row').data(markets).join('div').attr('class','share-row');
-  rows.append('h4').text(d=>d.name);
-  const bars = rows.selectAll('.share-track').data((_,region)=>['game','year'].map(kind=>({kind,region})))
-    .join('div').attr('class','share-track');
-  bars.append('i').attr('class',d=>'share-'+d.kind);
-  bars.append('span');
+  const rows = d3.select('#share-chart tbody').selectAll('tr').data(markets).join('tr').attr('class',m=>m.key);
+  const labels = rows.append('th').attr('scope','row');
+  labels.append('i').attr('class','market-locator').attr('aria-hidden','true');
+  labels.append('span').text(m=>m.name);
+  const tracks = rows.append('td').append('div').attr('class','share-track').attr('aria-hidden','true');
+  tracks.append('i').attr('class','game-bar');
+  tracks.append('i').attr('class','year-tick');
+  rows.append('td').attr('class','game-value');
+  rows.append('td').attr('class','year-value');
+  const examples = d3.select('.examples').selectAll('button')
+    .data(['FIFA Soccer 13','Halo 4','Animal Crossing: New Leaf'].map(title=>annual.get(2012).games.find(g=>g.title===title)))
+    .join('button').attr('type','button').text(g=>g.title).on('click',(_,game)=>choose(game));
 
   function display(game) {
     const gameTotal = d3.sum(game.local);
@@ -156,18 +162,26 @@ function buildAudience(annual) {
     const marketTotal = d3.sum(totals);
     const gameShares = game.local.map(n=>gameTotal?n/gameTotal:0);
     const yearShares = totals.map(n=>n/marketTotal);
-    const ratios = yearShares.map((s,i)=>s?gameShares[i]/s:0);
-    const largest = d3.maxIndex(ratios);
+    const gaps = gameShares.map((s,i)=>s-yearShares[i]);
+    const largest = d3.maxIndex(gaps,Math.abs);
     byId('game-name').textContent = game.title;
-    byId('game-year').textContent = game.year+' releases';
-    byId('relative-share').textContent = gameTotal ? d3.format('.2~f')(ratios[largest])+'×' : '—';
-    byId('share-note').textContent = gameTotal ? markets[largest].name+' accounted for '+share(gameShares[largest])+' of this game’s copies and '+share(yearShares[largest])+' of all '+game.year+' releases across these markets.' : 'No sales recorded for this title in these three markets.';
-    const proportion = d=>(d.kind==='game'?gameShares:yearShares)[d.region];
-    bars.style('--share',d=>(proportion(d)*100)+'%')
-      .attr('aria-label',d=>markets[d.region].name+', '+(d.kind==='game'?'selected title':'all games')+', '+(d.kind==='game' && !gameTotal?'no recorded sales':share(proportion(d))));
-    bars.select('span').text(d=>d.kind==='game' && !gameTotal?'—':share(proportion(d)));
+    byId('game-year').textContent = game.year+' release · Share of three-market sales';
+    const difference = Math.abs(gaps[largest])*100;
+    const points = Math.round(difference);
+    byId('share-note').textContent = !gameTotal ? 'No sales recorded for this title in these three markets.' :
+      difference<.5 ? 'Each market came within half a percentage point of its share of all '+game.year+' releases.' :
+      markets[largest].name+'’s share was '+points+' percentage point'+(points===1?'':'s')+' '+(gaps[largest]>0?'above':'below')+' its share of all '+game.year+' releases.';
+    tracks.style('--game',(_,i)=>100*gameShares[i]+'%').style('--year',(_,i)=>100*yearShares[i]+'%');
+    rows.classed('largest-gap',(_,i)=>gameTotal && difference>=.5 && i===largest);
+    rows.select('.game-value').text((_,i)=>gameTotal?share(gameShares[i]):'—');
+    rows.select('.year-value').text((_,i)=>share(yearShares[i]));
+    examples.attr('aria-pressed',g=>g===game);
     results.hidden = true;
     input.value = '';
+  }
+  function choose(game) {
+    display(game);
+    history.replaceState(null,'',audienceLink(game.year,game.title));
   }
   function search() {
     const query = normalize(input.value.trim());
@@ -176,12 +190,12 @@ function buildAudience(annual) {
     const list = d3.select(results);
     list.selectAll('button').data(matches).join('button').attr('type','button')
       .text(game=>game.title+' · '+game.year)
-      .on('click',(_,game)=>{display(game);input.focus({preventScroll:true});});
-    list.selectAll('p').data(matches.length ? [] : [null]).join('p').text('No matching titles in the dataset.');
+      .on('click',(_,game)=>{choose(game);input.focus({preventScroll:true});});
+    list.selectAll('p').data(matches.length ? [] : [null]).join('p').text('No matching titles. Try a shorter name, like “Mario”.');
     results.hidden=false;
   }
   input.addEventListener('input',search);
-  const lookup = input.closest('.lookup');
+  const lookup = input.closest('.search-field');
   lookup.addEventListener('keydown',event=>{
     if(event.key==='Escape'){results.hidden=true;input.focus();return;}
     if(results.hidden)return;
@@ -198,8 +212,14 @@ function buildAudience(annual) {
     }
   });
   lookup.addEventListener('focusout',event=>{if(!lookup.contains(event.relatedTarget))results.hidden=true;});
-  display(annual.get(2012).games.find(g=>g.title==='Animal Crossing: New Leaf'));
+  display(examples.datum());
+  return params=>{
+    const game = annual.get(Number(params.get('year')))?.games.find(g=>g.title===params.get('game'));
+    if(game)display(game);
+  };
 }
+
+const audienceLink = (year,game)=>'#explorer?'+new URLSearchParams({year,game});
 
 function scrollStory(run, lastStep, paint) {
   const sheet = run.firstElementChild;
@@ -279,7 +299,7 @@ function buildRegionalStory(annual,records) {
     .attr('class',m=>'network-node market '+m.key).attr('type','button')
     .attr('aria-pressed','false').attr('aria-controls','world-pick')
     .style('top',(_,i)=>lane(i)+'%');
-  marketButtons.append('i').attr('class','market-marker').attr('aria-hidden','true');
+  marketButtons.append('i').attr('class','market-locator').attr('aria-hidden','true');
   marketButtons.append('span').text(m=>m.name);
   function highlightMarket() {
     marketButtons.attr('aria-pressed',item=>item===selectedMarket);
@@ -326,6 +346,8 @@ function buildRegionalStory(annual,records) {
       ribbon.attr('aria-current',d=>d.year===year?'step':null);
       byId('pick-scope').textContent = data.sharedConsole ? 'Worldwide #1 on '+consoleName(platforms[0]) : 'Worldwide #1 across platforms';
       byId('pick-title').textContent=data.world.title;
+      byId('pick-title').href=audienceLink(year,data.world.title);
+      byId('pick-title').setAttribute('aria-label','Explore the audience for '+data.world.title+' across platforms');
       ranks.select('dd').text((_,i)=>revealed?'#'+data.ranks[i]:'—');
       ranks.classed('local-first',(_,i)=>revealed && data.ranks[i]===1)
         .attr('aria-label',(m,i)=>revealed ? m.name+', rank '+data.ranks[i]+', '+share(data.sharesOfLeader[i])+' of the local bestseller’s copies' : m.name);
@@ -366,7 +388,8 @@ function buildMatchRecord(streak) {
   const header = record.append('thead').append('tr');
   header.append('th').attr('scope','col').text('Market');
   header.selectAll('th.year').data(streak).join('th').attr('class','year').attr('scope','col')
-    .attr('aria-label',d=>d.year).text(d=>'’'+String(d.year).slice(-2));
+    .append('a').attr('href',d=>'#regional-'+d.year).attr('aria-label',d=>'See the regional winners for '+d.year)
+    .text(d=>'’'+String(d.year).slice(-2));
   header.append('th').attr('scope','col').text('Wins');
   const rows = record.append('tbody').selectAll('tr').data(markets).join('tr');
   const marketLabel = rows.attr('class',m=>m.key).append('th').attr('scope','row');
@@ -435,16 +458,24 @@ d3.csv('data/vgsales.csv',row=>{
   buildTimeline(annual);
   buildRegionalStory(annual,records);
   buildAudienceStory(annual.get(2012));
-  buildAudience(annual);
+  const openAudience = buildAudience(annual);
   function followAnchor() {
-    const target = byId(location.hash.slice(1));
+    const [id,query] = location.hash.slice(1).split('?');
+    const target = byId(id);
+    if(id==='explorer' && query){
+      openAudience(new URLSearchParams(query));
+      byId('finder-heading').focus({preventScroll:true});
+    }
     if(target?.matches('.year-ribbon button'))target.click();
     else target?.scrollIntoView();
   }
-  byId('region-link').addEventListener('click',event=>{
-    event.preventDefault();
-    history.pushState(null,'',event.currentTarget.hash);
-    followAnchor();
+  document.querySelectorAll('#region-link,#pick-title,#match-record a').forEach(link=>{
+    link.addEventListener('click',event=>{
+      if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+      event.preventDefault();
+      if(link.hash!==location.hash)history.pushState(null,'',link.hash);
+      followAnchor();
+    });
   });
   window.addEventListener('hashchange',followAnchor);
   followAnchor();
