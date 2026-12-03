@@ -1,16 +1,17 @@
-# What was everyone playing?
+# Press Start · The Geography of a Hit
 
-Explore how worldwide bestsellers ranked in North America, Europe, and Japan. Choose any release year from 1980 through 2016 or look up a game to compare its regional sales.
+Explore how a worldwide hit can find different audiences in North America, Europe, Japan, and other markets. Made by Armando Vasquez, Hitarth Shukla, and Ashwin Kannan for DSC 106.
 
-[View the interactive visualization](https://hitarthss.github.io/what-was-everyone-playing/console-wars-press-start.html)
+[Open the merged visualization](https://hitarthss.github.io/what-was-everyone-playing/console-wars-press-start.html)
 
-This DSC 106 final project builds on the team's [original video game sales dashboard](https://github.com/armando2006vz/Video-Game-Sales-Final-Project).
+This edition adapts the story and interactive charts from [Ashwin Kannan’s Press Start Motion](https://github.com/ashwinkannan100/press-start-motion/tree/3a1b1d4) and includes the team’s 21-year agreement grid and release-year scorecards. The earlier [Console Wars edition](https://hitarthss.github.io/what-was-everyone-playing/console-wars.html) is also available.
 
-The market lab draws on Ashwin Kannan’s [Press Start Sales](https://ashwinkannan100.github.io/press-start-sales/). The visualization also works when opened from a local checkout. After updating `data/vgsales.csv`, run `node data/bundle-local-sales.mjs` to refresh the local data bundle.
+## Run locally
+
+Open console-wars-press-start.html directly, or serve the checkout with a local static web server. If data/vgsales.csv changes, run node data/bundle-local-sales.mjs to refresh the file-preview bundle.
 
 ## Data and methods
 
-- The [Video Game Sales dataset](https://www.kaggle.com/datasets/gregorut/videogamesales) has 16,323 dated game-platform records from 1980 to 2016. The charts group estimated lifetime sales by release year. Early coverage is sparse, and recent releases had less time to accumulate sales.
-- Each point in the opening chart shows the worldwide sales of one release year’s bestselling title. The ranking alongside it shows the top five games from the selected year on a common scale.
-- The scorecard and 1996–2016 agreement grid compare the worldwide bestseller with local leaders. Versions with identical titles and release years are combined across platforms. Tied sales share a rank. Worldwide totals include markets beyond North America, Europe and Japan.
-- The audience chart and guessing game show sales across the three named markets. Copies per 100 are rounded together to sum to 100. The lab weights each game’s share of its release-year sales within each selected market. The weights describe a hypothetical audience.
+- The [Video Game Sales dataset](https://www.kaggle.com/datasets/gregorut/videogamesales) records estimated lifetime sales. The timeline and atlas group sales by a game’s release year.
+- The Wii Sports and Pokémon head-to-head compares individual platform releases. The release-year scorecards and agreement grid combine versions with identical titles and release years. Tied sales share a rank. The agreement grid checks North America, Europe, and Japan for 1996–2016 releases.
+- The Market Lab blends genre shares in two selected markets using hypothetical weights. The game quiz reports the sales mix across the four geographic groups recorded in the dataset.
