@@ -684,6 +684,9 @@ loadSales().then(records=>{
   buildReversal(annual);
   buildAudienceStory(annual);
   buildAgreement(annual,markets,audienceLink);
+  buildMarketLab(records.map(({year,genre,local})=>({year,genre,NA:local[0]/100,EU:local[1]/100,JP:local[2]/100})),{
+    NA:'North America',EU:'Europe',JP:'Japan'
+  });
   const openAudience=buildAudience(annual);
   function followAnchor() {
     const [id,query] = location.hash.slice(1).split('?');

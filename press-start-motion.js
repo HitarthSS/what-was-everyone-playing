@@ -24,9 +24,8 @@ const colors = { mint: "#9a433e", violet: "#615077", gold: "#8a6027", soft: "#61
 const $ = id => document.getElementById(id);
 const percent = d3.format(".1%");
 const units = d3.format(",.2~f");
-const tooltip = $("tooltip");
 const videoUrl = "";
-let rows, annual, ranked, prefix, total, genres;
+let rows, annual, ranked, prefix, total;
 let cutoff = 1;
 let selectedYear = 2008;
 
@@ -38,38 +37,13 @@ if (videoUrl) {
   $("video-link").hidden = false;
 }
 
-function positionTip(x, y) {
-  tooltip.style.left = Math.max(8, Math.min(x + 12, innerWidth - tooltip.offsetWidth - 8)) + "px";
-  tooltip.style.top = Math.max(8, Math.min(y + 12, innerHeight - tooltip.offsetHeight - 8)) + "px";
-}
-
-function hideTip() {
-  tooltip.hidden = true;
-}
-
-function inspect(selection, describe) {
-  function show(event, datum) {
-    tooltip.textContent = describe(datum);
-    tooltip.hidden = false;
-    const box = this.getBoundingClientRect();
-    if (event.type === "focus") positionTip(box.left + box.width / 2, box.top);
-    else positionTip(event.clientX, event.clientY);
-  }
-
-  selection.attr("tabindex", 0).attr("role", "img").attr("aria-label", describe)
-    .on("pointerenter pointermove focus", show)
-    .on("pointerleave blur", hideTip)
-    .on("keydown", event => { if (event.key === "Escape") hideTip(); });
-}
-
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-function plot(id, height, description, preserve = false) {
+function plot(id, height, description) {
   const host = $(id);
   const width = Math.max(228, host.clientWidth);
   let svg = d3.select(host).select("svg");
   if (svg.empty()) svg = d3.select(host).append("svg");
   svg.attr("viewBox", [0, 0, width, height]).attr("aria-label", description);
-  if (!preserve) svg.selectAll("*").remove();
+  svg.selectAll("*").remove();
   return { svg, width, height };
 }
 
@@ -153,64 +127,6 @@ function concentration() {
   slider.oninput = () => { cutoff = +slider.value; update(); };
   dragPlot(svg, [left, right, 26, bottom], px => { cutoff = Math.max(1, Math.round(x.invert(px) * 100)); update(); });
   update();
-}
-
-function genreShares(records, market) {
-  const sums = d3.rollup(records, group => d3.sum(group, d => d[market]), d => d.genre);
-  const denominator = d3.sum(sums.values());
-  return {
-    denominator,
-    shares: new Map(genres.map(genre => [genre, denominator ? (sums.get(genre) ?? 0) / denominator : 0]))
-  };
-}
-
-const cohorts = {
-  early: [1980, 1994], disc: [1995, 2004], boom: [2005, 2010], late: [2011, 2016]
-};
-
-function lab() {
-  hideTip();
-  const era = $("era").value;
-  const a = $("market-a").value, b = $("market-b").value, weight = +$("weight").value / 100;
-  const context = $("lab-context");
-  const cohort = era === "all" ? rows : rows.filter(d => {
-    if (era === "unknown") return d.year === null;
-    const [start, end] = cohorts[era];
-    return d.year >= start && d.year <= end;
-  });
-  const marketA = genreShares(cohort, a), marketB = genreShares(cohort, b);
-  for (const [id, other] of [["market-a", b], ["market-b", a]]) {
-    for (const option of $(id).options) option.disabled = option.value === other;
-  }
-  $("weight-value").textContent = d3.format(".0%")(weight);
-  $("weight").setAttribute("aria-valuetext", `${percent(weight)} ${regions[b]}, ${percent(1 - weight)} ${regions[a]}`);
-  const values = genres.map(label => {
-    const first = marketA.shares.get(label), second = marketB.shares.get(label);
-    return { label, a: first, b: second, value: first * (1 - weight) + second * weight };
-  }).sort((first, second) => d3.descending(first.value, second.value) || d3.ascending(first.label, second.label));
-  const leaders = values.filter(d => Math.abs(d.value - values[0].value) < 1e-10);
-  const labels = new Intl.ListFormat("en").format(leaders.map(d => d.label));
-  $("lab-result").textContent = `${labels} ${leaders.length === 1 ? "leads" : "tie for the lead"} at ${percent(leaders[0].value)}`;
-  context.textContent = `${d3.format(",")(cohort.length)} records in this cohort · ${regions[a]}: ${units(marketA.denominator)}M units · ${regions[b]}: ${units(marketB.denominator)}M units`;
-  const winnerAt = share => d3.greatest(genres, genre =>
-    marketA.shares.get(genre) * (1 - share) + marketB.shares.get(genre) * share);
-  const initialWinner = winnerAt(0);
-  const crossover = d3.range(1, 101).find(value => winnerAt(value / 100) !== initialWinner);
-  const jump = $("weight-switch");
-  jump.disabled = crossover === undefined;
-  jump.textContent = crossover === undefined ? "Same leader across the blend" : `First lead change · ${crossover}% ${regions[b]}`;
-  jump.onclick = () => {
-    $("weight").value = crossover;
-    lab();
-  };
-  const first = values[0], second = values[1];
-  const margin = (100 * (first.value - second.value)).toFixed(1);
-  const leaderA = d3.greatest(values, d => d.a);
-  const leaderB = d3.greatest(values, d => d.b);
-  $("lab-insight").textContent = leaders.length > 1
-    ? "The blended ranking is tied at the top."
-    : `${first.label} is ${margin} percentage points ahead of ${second.label} at this setting. ${regions[a]} alone favors ${leaderA.label}; ${regions[b]} alone favors ${leaderB.label}.`;
-  blendLines(values, a, b, weight, crossover);
 }
 
 function setGameStatus() {
@@ -310,78 +226,25 @@ function initReversal() {
   addEventListener("resize",onScroll);
 }
 
-function blendLines(values, a, b, weight, crossover) {
-  const {svg, width} = plot("lab-chart", 310, "Genre shares across every blend of the two selected markets", true);
-  const left = 44, right = width - 19, top = 14, bottom = 268;
-  const x = d3.scaleLinear([0, 1], [left, right]).clamp(true);
-  const y = d3.scaleLinear([0, d3.max(values, d => Math.max(d.a, d.b)) * 1.1], [bottom, top]).nice();
-  const focused = $("trace-genre").value;
-  const emphasized = new Set(values.slice(0, 2).map(d => d.label));
-  if (focused) emphasized.add(focused);
-  const palette = d3.scaleOrdinal(genres, ["#375e8c", "#9a433e", "#247063", "#615077", "#855b28", "#53646e", "#a04656", "#345570", "#645368", "#7a5441", "#8a6027", "#415b43"]);
-  svg.selectAll(".blend-axis-y").data([null]).join("g").attr("class","blend-axis-y")
-    .attr("transform",`translate(${left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(".0%")).tickSize(left - right))
-    .call(g => g.select(".domain").remove());
-  svg.selectAll(".blend-axis-x").data([null]).join("g").attr("class","blend-axis-x")
-    .attr("transform",`translate(0,${bottom})`).call(d3.axisBottom(x).ticks(4).tickFormat(d3.format(".0%")));
-  svg.selectAll(".blend-switch").data(crossover === undefined ? [] : [crossover / 100]).join("line")
-    .attr("class","blend-switch").attr("x1",x).attr("x2",x).attr("y1",top).attr("y2",bottom)
-    .attr("stroke",colors.soft).attr("stroke-dasharray","3 6").attr("stroke-opacity",.65);
-  const ordered = [...values].sort((first,second) => Number(emphasized.has(first.label)) - Number(emphasized.has(second.label)));
-  svg.selectAll(".blend-path").data(ordered,d => d.label).join("line").attr("class","blend-path").order()
-    .attr("x1",left).attr("x2",right).attr("y1",d => y(d.a)).attr("y2",d => y(d.b))
-    .attr("stroke",d => palette(d.label)).attr("stroke-opacity",d => emphasized.has(d.label) ? 1 : .23)
-    .attr("stroke-width",d => emphasized.has(d.label) ? 3 : 1.3);
-  svg.selectAll(".blend-guide").data([weight]).join("line").attr("class","blend-guide")
-    .attr("x1",x).attr("x2",x).attr("y1",top).attr("y2",bottom).attr("stroke",colors.gold).attr("stroke-width",2);
-  const dots = svg.selectAll(".blend-dot").data(ordered.filter(d => emphasized.has(d.label)),d => d.label).join("circle")
-    .attr("class","blend-dot").attr("cx",x(weight)).attr("cy",d => y(d.value)).attr("r",5)
-    .attr("fill",d => palette(d.label)).attr("stroke","#ffffff").attr("stroke-width",1.5);
-  inspect(dots,d => `${d.label} · ${percent(d.value)} in the blend · ${regions[a]} ${percent(d.a)} · ${regions[b]} ${percent(d.b)}`);
-  svg.selectAll(".blend-caption").data([regions[b] + " weight"]).join("text").attr("class","blend-caption")
-    .attr("x",(left + right) / 2).attr("y",302).attr("text-anchor","middle").text(d => d);
-  const overlay = svg.selectAll(".blend-drag").data([null]).join("rect").attr("class","blend-drag")
-    .attr("x",left).attr("y",top).attr("width",right-left).attr("height",bottom-top).attr("fill","transparent")
-    .attr("aria-hidden","true");
-  overlay.call(d3.drag().container(() => svg.node()).on("start drag",event => {
-    const next = Math.round(100 * x.invert(event.x));
-    if (+$("weight").value !== next) { $("weight").value = next; lab(); }
-  }));
-  dots.raise();
-  const names = values.filter(d => emphasized.has(d.label));
-  d3.select("#blend-legend").selectAll("span").data(names,d => d.label).join("span")
-    .style("--trace-color",d => palette(d.label)).text(d => `${d.label} ${percent(d.value)}`);
-}
-
 async function init() {
   rows = await pressStartSales;
   ranked = [...rows].sort((a, b) => d3.descending(a.Global, b.Global) || d3.ascending(a.rank, b.rank));
   prefix = [0];
   ranked.forEach(d => prefix.push(prefix.at(-1) + d.Global));
   total = prefix.at(-1);
-  genres = [...new Set(rows.map(d => d.genre))].sort();
   const byYear = d3.group(rows, d => d.year);
   annual = d3.range(1980, 2017).map(year => {
     const cohort = byYear.get(year);
     const top = d3.greatest(d3.rollups(cohort, list => d3.sum(list,d=>d.Global),d=>d.name),entry=>entry[1]);
     return {year,sales:d3.sum(cohort,d=>d.Global),topGame:{title:top[0],sales:top[1]}};
   });
-  ["market-a", "market-b"].forEach(id => {
-    $(id).replaceChildren(...geographic.map(key => new Option(regions[key], key)));
-    $(id).onchange = lab;
-  });
-  $("market-b").value = "JP";
-  $("era").onchange = lab;
-  $("weight").oninput = lab;
-  $("trace-genre").append(...genres.map(genre => new Option(genre,genre)));
-  $("trace-genre").onchange = lab;
   $("game-search").oninput = search;
   $("game").onchange = setGameStatus;
 
   timeline();
   concentration();
   initReversal();
-  lab();
+  buildMarketLab(rows);
   search();
   document.dispatchEvent(new CustomEvent("press-start-ready", {detail: rows}));
   let resizeTimer;
@@ -390,7 +253,6 @@ async function init() {
     resizeTimer = setTimeout(() => {
       timeline();
       concentration();
-      lab();
     }, 100);
   });
 }
