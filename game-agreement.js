@@ -28,6 +28,8 @@ function buildAgreement(annual, markets, audienceLink, onYear=()=>{}) {
   labels.append('dd');
   function select(d) {
     buttons.attr('aria-pressed',item=>item===d);
+    byId('agreement-game').parentElement.hidden=false;
+    byId('agreement-ranks').hidden=false;
     byId('agreement-year').textContent=d.year+' releases · Worldwide #1';
     byId('agreement-game').textContent=d.game.title;
     byId('agreement-game').href=audienceLink(d.year,d.game.title);
@@ -56,7 +58,33 @@ function buildAgreement(annual, markets, audienceLink, onYear=()=>{}) {
   const totals = d3.select('#agreement-market-totals').selectAll('div').data(markets).join('div').attr('class',m=>m.key);
   totals.append('dt').text(m=>m.name);
   totals.append('dd').text((_,i)=>records.filter(d=>d.ranks[i]===1).length+' / '+records.length);
+  const filter = byId('agreement-filters');
+  if(filter){
+    const choices = [{name:'All markets'},...markets];
+    const filters = d3.select(filter).selectAll('button').data(choices).join('button')
+      .attr('type','button').text(m=>m.name);
+    function highlight(market) {
+      const index = markets.indexOf(market);
+      filters.attr('aria-pressed',m=>m===market);
+      groups.selectAll('.agreement-key span, .agreement-cell')
+        .classed('market-muted',m=>index!==-1 && m.key!==market.key);
+      const matches = records.filter(d=>index===-1?d.agreed:d.ranks[index]===1).length;
+      byId('agreement-filter-result').textContent = matches+' of '+records.length+
+        ' worldwide winners also led '+(index===-1?'all three markets.':market.name+'.');
+    }
+    filters.on('click',(_,m)=>highlight(m));
+    highlight(choices[0]);
+  }
   select(records.find(d=>d.year===1998));
-  return {actual:shared.length,total:records.length};
+  return {actual:shared.length,total:records.length,selectYear(year){
+    const record = records.find(d=>d.year===year);
+    if(record)select(record);
+    else {
+      buttons.attr('aria-pressed',false);
+      byId('agreement-year').textContent=year+' falls outside the agreement grid’s 1996–2016 window.';
+      byId('agreement-game').parentElement.hidden=true;
+      byId('agreement-ranks').hidden=true;
+    }
+  }};
 }
 

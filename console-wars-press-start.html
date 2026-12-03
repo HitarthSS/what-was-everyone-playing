@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="An interactive history of video game sales, from the console boom to the genres that defined each market.">
 <title>Press Start · The Geography of a Hit</title>
-<link rel="stylesheet" href="console-wars-press-start.css?v=motion-merge">
+<link rel="stylesheet" href="console-wars-press-start.css?v=interactive-story">
 <script defer src="vendor/d3.v7.min.js"></script>
-<script defer src="game-agreement.js?v=motion-merge"></script>
-<script defer src="press-start-motion.js?v=motion-merge"></script>
-<script defer src="console-wars-press-start.js?v=motion-merge"></script>
+<script defer src="game-agreement.js?v=interactive-story"></script>
+<script defer src="press-start-motion.js?v=interactive-story"></script>
+<script defer src="console-wars-press-start.js?v=interactive-story"></script>
 </head>
 <body>
 <a class="skip" href="#story">Skip to story</a>
@@ -28,91 +28,34 @@
     <p class="byline">Made by <span>Armando Vasquez</span>, <span>Hitarth Shukla</span>, and <span>Ashwin Kannan</span></p>
     <a class="cta" href="#story">Start the story ↓</a>
   </div>
-  <div class="hero-art">
-    <div class="chart-kicker"><span>THE SALES CURVE</span><span>1980–2016</span></div>
+  <figure class="hero-art" aria-labelledby="timeline-heading">
+    <div class="chart-kicker"><h2 id="timeline-heading">Worldwide sales by release year</h2><span>1980–2016</span></div>
     <div id="hero-chart" class="plot"></div>
-    <p>Worldwide units grouped by release year. The peak is where our story begins.</p>
-  </div>
-  <div class="stats">
-    <div><strong id="total-rows">16,598</strong><span>game × platform records</span></div>
-    <div><strong id="total-sales">8.92B</strong><span>reported global units</span></div>
-    <div><strong id="total-platforms">31</strong><span>platforms in the dataset</span></div>
-  </div>
+    <div class="weight"><label for="release-year">Explore a release year</label><output id="release-value" for="release-year">2008</output><input id="release-year" type="range" min="1980" max="2016" value="2008"></div>
+    <div class="year-readout">
+      <p id="year-summary"></p><p id="year-hit"></p>
+      <a id="year-local" href="#annual-rankings?year=2008">See local winners ↓</a>
+    </div>
+  </figure>
 </section>
 
-<section class="prologue" id="prologue">
- <div class="wrap editorial"><div><p class="eyebrow"><span></span> PROLOGUE</p><h2>Think of the game you passed the controller for.</h2></div>
- <div class="reading"><p>Maybe it was a race in <i>Mario Kart Wii</i>. Maybe it was comparing Pokémon with a friend, or taking turns on a console the whole room shared. Those memories can make a hit feel universal. Sales give us a way to see how far that feeling traveled.</p>
- <p>Keep your own game in mind. After looking at the worldwide and local winners, you can see where your game caught on.</p></div></div>
-</section>
 <section id="story" class="story-shell" aria-labelledby="story-title">
- <div class="wrap"><p class="eyebrow"><span></span> THE STORY</p><h2 id="story-title">The years that crowded the shelves.</h2><p class="section-intro">Start with the global view. Then follow the curve down to the individual releases that drive it.</p></div>
- <div class="scrolly wrap">
-   <figure class="sticky">
-     <div class="chapter-switch" aria-label="Story chapters">
-       <button type="button" data-scene="0" aria-pressed="true">The boom</button>
-       <button type="button" data-scene="1" aria-pressed="false">The hits</button>
-       <button type="button" data-scene="2" aria-pressed="false">The split</button>
-     </div>
-     <h3 id="scene-title">The console-era crest</h3>
-     <p class="sub" id="scene-sub">Global sales by release year · millions of units</p>
-     <div id="story-chart" class="plot"></div>
-     <figcaption id="scene-caption">Explore a year to see its recorded sales total.</figcaption>
-   </figure>
-   <div class="steps">
-     <article class="step current" id="boom" data-step="0">
-       <div class="story-card"><p class="eyebrow">THE BOOM</p><h3>Remember 2008?</h3><p>The games released that year account for <strong>678.9 million units</strong> in this dataset, more than any other release year. Mario Kart Wii and Wii Fit were part of that cohort.</p><p>The curve groups units by when a game came out. A copy sold later still belongs to its game’s original release year. Look for the year you started playing and see where it falls.</p></div>
-     </article>
-     <article class="step" id="hits" data-step="1">
-       <div class="story-card"><p class="eyebrow">THE HITS</p><h3>A few titles took a huge share.</h3><p>Sort game-platform records by global sales. The top 1% account for <strong>21.1% of recorded units</strong>. At the very top is Wii Sports, with 82.74 million on Wii.</p><p>The diagonal shows what an even split would look like. Move the cutoff to 10% and compare the curve with that line. How much of the market do you reach before you get through even a tenth of the releases?</p></div>
-     </article>
-     <article class="step" id="split" data-step="2">
-       <div class="story-card"><p class="eyebrow">THE SPLIT</p><h3>The leaderboard changes when you land in Japan.</h3><p>Action leads worldwide. In Japan, <strong>role-playing claims 27.3%</strong> of recorded sales and action takes 12.4%. In North America, role-playing accounts for 7.5%.</p><p>Switch between North America and Japan. The bars put the two markets on the same percentage scale, so you can compare the place a genre occupied in each market’s library of purchases.</p></div>
-     </article>
-   </div>
- </div>
+  <div class="wrap story-intro">
+    <div>
+      <p class="eyebrow"><span></span> THE HITS</p>
+      <h2 id="story-title">A few games sold a lot of the copies.</h2>
+      <p class="section-intro">The games released in 2008 account for 678.9 million copies in this dataset. Looking across all releases, a small share of records drove a large share of sales.</p>
+    </div>
+    <figure class="lab-panel">
+      <h3>How much did the hits sell?</h3>
+      <p class="sub">Records sorted by worldwide sales. The dashed line shows an even split.</p>
+      <div id="story-chart" class="plot"></div>
+      <div class="weight"><label for="cutoff">Top share of release records</label><output id="cutoff-value" for="cutoff">1%</output><input id="cutoff" type="range" min="1" max="100" value="1"></div>
+    </figure>
+    <p class="chapter-bridge">A worldwide hit can still be a local underdog. Follow two familiar games to see where the lead changes.</p>
+  </div>
 </section>
 
-<section id="atlas" class="atlas">
- <div class="wrap">
-  <p class="eyebrow"><span></span> THE RELEASE ATLAS</p>
-  <h2>What was on the shelf in your year?</h2>
-  <p class="section-intro">The curve made the boom look like one event. Open up a year and several platform libraries come into view. In 2008, the Wii, DS, Xbox 360 and PS3 together account for roughly 85% of the cohort’s recorded units. By 2010, Xbox 360 leads among those four.</p>
-  <div class="atlas-grid">
-   <figure class="lab-panel atlas-wall">
-    <h3>Platform sales by release year</h3>
-    <p class="sub">The eight platforms with the most recorded global units from 1980 to 2016. Each tile gives the sales of games released that year on that platform.</p>
-    <div id="atlas-chart" class="plot"></div>
-    <div class="heat-legend"><span>0 units</span><i aria-hidden="true"></i><span id="heat-max"></span></div>
-    <div class="weight"><label for="release-year">Choose your release year</label><output id="release-value" for="release-year">2008</output><input id="release-year" type="range" min="1980" max="2016" value="2008"></div>
-    <div class="motion-actions"><button id="year-play" type="button">Play release years</button><button type="button" data-year="1996">1996</button><button type="button" data-year="2008">2008</button><button type="button" data-year="2010">2010</button></div><figcaption>Choose a year with the slider or activate any tile. The release-year profile updates beside the atlas.</figcaption>
-   </figure>
-   <aside class="lab-panel year-card" aria-labelledby="year-title">
-    <h3 id="year-title">Inside 2008</h3>
-    <p id="year-summary" aria-live="polite"></p>
-    <div id="year-chart" class="plot"></div>
-    <p id="year-hit" class="sub"></p>
-   </aside>
-  </div>
- </div>
-</section>
-<section id="console-routes" class="console-section">
- <div class="wrap">
-  <p class="eyebrow"><span></span> FROM CONSOLE TO CARTRIDGE</p>
-  <h2>Same console. Different hit.</h2>
-  <p class="section-intro">In 2015, PlayStation 4 led in North America and Europe. Follow the two branches and they end at different games. Japan took a different route altogether. Pick another year to see when those paths converge.</p>
-  <div class="lab-panel console-panel">
-   <div class="console-head"><div><p class="sub">Release year</p><strong id="network-year">2008</strong></div><p id="network-summary" role="status"></p></div>
-   <div class="console-columns" aria-hidden="true"><span>Leading platform</span><span>Market</span><span>Top game on platform</span></div>
-   <div id="console-network" class="plot"></div>
-   <div class="network-world"><div><span class="sub">Worldwide #1 platform release</span><button type="button" id="network-world"></button></div><ul id="network-ranks" aria-label="Worldwide bestseller’s rank by region"></ul></div>
-   <div class="weight"><label for="network-slider">Scrub release years</label><input id="network-slider" type="range" min="1980" max="2016" value="2008"></div>
-   <div class="motion-actions"><button id="network-play" type="button">Play years</button><button type="button" data-network-year="1985">1985</button><button type="button" data-network-year="1996">1996</button><button type="button" data-network-year="2006">2006</button><button type="button" data-network-year="2015">2015</button></div>
-   <p class="sub">Select a market to highlight its path. Select a game to open its audience profile.</p>
-  </div>
-  <p class="chapter-bridge">A console can dominate several places and still mean something different to each audience. Next, follow two games as the worldwide leaderboard gives way to local ones.</p>
- </div>
-</section>
 <section id="reversal" class="reversal">
  <div class="wrap editorial">
   <div><p class="eyebrow"><span></span> THE REVERSAL</p><h2>When the world’s winner loses.</h2></div>
@@ -125,18 +68,21 @@
    <div class="prediction-options" role="group" aria-label="Predict how many regions"><button type="button" data-guess="0" aria-pressed="false">0</button><button type="button" data-guess="1" aria-pressed="false">1</button><button type="button" data-guess="2" aria-pressed="false">2</button><button type="button" data-guess="3" aria-pressed="false">3</button><button type="button" data-guess="4" aria-pressed="false">4</button></div>
    <p id="prediction-result" aria-live="polite">Make a prediction to reveal the head-to-head comparison.</p>
   </div>
-  <div class="duel-grid">
-   <figure class="lab-panel">
-    <h3>Two games, four audiences</h3><p class="sub">Recorded units by market, in millions</p>
-    <div id="duel-chart" class="plot" hidden></div>
-    <figcaption><span class="mix-key">Wii Sports</span> <span class="a-key">Pokémon Red/Blue</span></figcaption>
+  <div class="duel-guide" id="duel-guide">
+   <figure class="lab-panel duel-figure" aria-labelledby="duel-heading">
+    <h3 id="duel-heading">Two games, five leaderboards</h3>
+    <p class="sub">Scroll or choose a market.</p>
+    <div id="ranking-markets" class="region-switch" aria-label="Choose a leaderboard"></div>
+    <figcaption class="duel-caption"><span id="duel-market"></span><span>Copies sold · same scale</span></figcaption>
+    <div id="duel-comparison"></div>
+    <p id="ranking-leader" class="ranking-leader" aria-live="polite"></p>
    </figure>
-   <figure class="lab-panel" id="rankings">
-    <h3>Change who crowns the winner</h3><p class="sub">Follow both games across five leaderboards. Rank 1 is at the top.</p>
-    <div id="ranking-markets" class="region-switch" aria-label="Leaderboard market"></div>
-    <div class="motion-actions"><button id="market-play" type="button">Play market tour</button></div><p id="ranking-leader" class="ranking-leader" aria-live="polite"></p>
-    <div id="ranking-chart" class="plot"></div><div id="rank-pins" aria-label="Ranks of the two featured games"></div><figcaption>Select a column or a point to switch markets. The rank axis uses a logarithmic scale to give the top ranks more room.</figcaption><details class="chart-details"><summary>See the top five in this market</summary><ol id="ranking-top"></ol></details>
-   </figure>
+   <div class="duel-steps" aria-label="Scroll to follow the comparison">
+    <article data-duel-market="Global"><p class="eyebrow">Worldwide</p><h3>Wii Sports starts ahead.</h3><p>Worldwide, it sold over twice as many copies as Pokémon Red/Blue.</p></article>
+    <article data-duel-market="NA"><p class="eyebrow">North America</p><h3>The lead holds.</h3><p>About half of Wii Sports’ worldwide copies sold here.</p></article>
+    <article data-duel-market="EU"><p class="eyebrow">Europe</p><h3>Wii Sports stays first.</h3><p>It also led Europe’s full ranking, while Pokémon Red/Blue placed ninth.</p></article>
+    <article data-duel-market="JP"><p class="eyebrow">Japan</p><h3>Pokémon takes the lead.</h3><p>Switch to Japan and Pokémon ranks first. Wii Sports falls to twenty-fifth.</p></article>
+   </div>
   </div>
   <p class="chapter-bridge">That’s two famous games. How often does the worldwide bestseller also win locally when we look year by year?</p>
  </div>
@@ -161,6 +107,8 @@
         <div class="agreement-layout">
           <div>
             <figure class="agreement-figure" aria-labelledby="agreement-heading">
+              <div id="agreement-filters" class="region-switch" aria-label="Highlight matches by market"></div>
+              <p id="agreement-filter-result" class="sub" aria-live="polite"></p>
               <div id="agreement-grid"></div>
               <figcaption>Outlined years mark agreement in all three markets. Select a year for its local winners.</figcaption>
             </figure>
@@ -228,7 +176,6 @@
    <p id="quiz-result" aria-live="polite">Pick the market you think bought the most copies.</p>
    <figure id="quiz-reveal" hidden><div id="quiz-waffle" class="plot"></div><figcaption>Each tile represents about 1 in 100 copies sold across the four market groups.</figcaption><ul id="quiz-breakdown"></ul></figure>
   </section>
-  <div id="game-chart" class="plot" hidden></div>
  </div>
 </section>
 
@@ -236,7 +183,7 @@
  <div class="wrap">
   <p class="eyebrow"><span></span> THE TAKEAWAY</p>
   <h2 id="ending-title">Every leaderboard has <em>a point of view.</em></h2>
-  <p class="lede">From a distance, the archive has a single peak and a single winner. Get closer and the 2008 boom breaks into several platform libraries, the worldwide champion loses a head-to-head in Japan, and worldwide bestsellers led all three tracked markets in just 3 of 21 release years. Who leads depends on where you look.</p>
+  <p class="lede">The worldwide chart shows a single winner. Look market by market and the leader can change. From 1996 to 2016, only 3 of 21 worldwide bestsellers also led North America, Europe, and Japan.</p>
  <p class="ending-question">Think back to the game you picked. Where would someone else have needed to grow up for it to feel like everybody owned it?</p>
  </div>
 </section>
@@ -246,8 +193,7 @@
   <div><h3>Coverage</h3><p>Each CSV row represents a title on a platform. A game on several platforms can appear several times. The file is a historical snapshot of VGChartz data and its coverage varies by year and market. The figures describe recorded units in the dataset.</p></div>
   <div><h3>Dates and units</h3><p>The timeline uses 1980–2016 and groups sales by the game’s release year. Sales may have occurred later. The timeline omits 271 rows with an unknown year and four rows dated after 2016. All-years views retain every row. Sales are in millions of units.</p></div>
   <div><h3>Market calculations</h3><p>The regional genre chart divides each genre’s sales by the region’s total. The lab takes a weighted average of two regional genre shares using the slider. A game’s regional mix uses the sum of its four regional figures, which can differ slightly from the rounded global column.</p></div>
-  <div><h3>Console routes</h3><p>Each market’s leading platform is the one with the most recorded units for releases in that year. The bestselling game is selected within that platform. The record-wide Wii Sports and Pokémon rankings compare each platform release separately. The 21-year agreement grid combines platform versions of the same title and release year.</p></div>
-  <div><h3>Reading the atlas</h3><p>Tile colors use a square-root scale over global units to keep smaller platform cohorts visible. A zero tile means zero recorded units for that combination. The yearly profile ranks all platforms present in the selected year, including platforms outside the atlas.</p></div>
+  <div><h3>How games are ranked</h3><p>The Wii Sports and Pokémon rankings compare individual platform releases. The timeline’s top title, the scorecards, and the 21-year agreement grid combine platform versions of the same title and release year.</p></div>
   <div><h3>Sources</h3><p><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Video Game Sales dataset</a> · <a href="https://github.com/GregorUT/vgchartzScrape">Original scraper</a></p><p><a href="data/vgsales.csv" download>Download the CSV</a></p><p id="video-link" hidden></p></div>
  </div>
 </section>

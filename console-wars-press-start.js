@@ -104,8 +104,12 @@ document.addEventListener('press-start-ready', event=>{
     })).sort((a,b)=>b.global-a.global || d3.ascending(a.title,b.title));
     return {games,regions:markets.map(m=>({total:sum(cohort,m.sales)}))};
   },row=>row.year);
-  const selectYear=buildScorecard(annual);
-  agreementResult=buildAgreement(annual,markets,audienceLink,selectYear);
+  const showScorecard=buildScorecard(annual);
+  agreementResult=buildAgreement(annual,markets,audienceLink,showScorecard);
+  function selectYear(year) {
+    showScorecard(year);
+    agreementResult.selectYear(year);
+  }
   const picker=byId('reversal-year');
   picker.onchange=()=>selectYear(+picker.value);
   d3.selectAll('[data-comparison-year]').on('click',function(){selectYear(+this.dataset.comparisonYear);});
@@ -127,5 +131,21 @@ document.addEventListener('press-start-ready', event=>{
     }
   }
   window.addEventListener('hashchange',followYear);
+  byId('year-local').addEventListener('click',event=>{
+    if(event.currentTarget.hash===location.hash && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey){
+      event.preventDefault();
+      followYear();
+    }
+  });
   followYear();
+
+  const figures = document.querySelectorAll('.agreement-figure, .year-readout');
+  const reveal = new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue;
+      target.classList.add('entered');
+      reveal.unobserve(target);
+    }
+  },{threshold:.22});
+  figures.forEach(figure=>reveal.observe(figure));
 },{once:true});
