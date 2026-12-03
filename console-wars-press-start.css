@@ -1,6 +1,34 @@
 .mast-title span { margin-left:.4em; color:var(--red); font:600 .7rem var(--mono); white-space:nowrap; }
+.cover { padding-block:clamp(.9rem,2.8vh,1.8rem); }
+.chapter { color:var(--red); font-weight:700; }
+.figure-heading .chapter { margin-bottom:.2rem; }
+.intro-prediction { max-width:35rem; color:var(--sub); }
+.intro-prediction label { display:block; max-width:53ch; font-size:clamp(.86rem,1.35vw,1.05rem); line-height:1.35; }
+.prediction-entry { display:flex; flex-wrap:wrap; gap:.32rem .6rem; align-items:center; margin-top:.55rem; font:.79rem var(--mono); }
+.prediction-entry input { width:3.6rem; padding:.45rem; background:#fffaf3; border:1px solid #907783; color:var(--ink); min-height:44px; }
+.prediction-entry button { border:1px solid var(--night); color:var(--night-ink); background:var(--night); padding:.45rem .7rem; min-height:44px; }
+.prediction-entry button:hover { background:#563449; }
+#prediction-status { font:.8rem/1.3 'Helvetica Neue',Arial,sans-serif; }
+#prediction-status:empty { display:none; }
+.prediction-reveal { margin:.7rem 0 .8rem; }
+.prediction-row { display:grid; grid-template-columns:1fr auto; gap:.26rem .5rem; margin-bottom:.62rem; font:.8rem/1.25 var(--mono); }
+.prediction-row strong { font-weight:700; }
+.prediction-tiles { display:grid; grid-column:1/-1; grid-template-columns:repeat(21,1fr); gap:2px; }
+.prediction-tiles span { aspect-ratio:1 / .85; min-height:.33rem; background:#e0cbc8; }
+.prediction-row.guess .filled { background:#69527c; }
+.prediction-row.actual .filled { background:var(--red); }
+#prediction-difference { margin-top:.65rem; color:var(--ink); font-size:.91rem; }
+#agreement-score[hidden] { display:none; }
+.finder-intro { margin:-.5rem 0 1.5rem; color:var(--sub); }
+#explorer > .chapter { margin-bottom:.55rem; }
+.conclusion { padding-top:clamp(2.3rem,6vw,5rem); }
+.takeaway-findings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:0; padding:0; list-style:none; }
+.takeaway-findings li { border-top:2px solid var(--red); padding:.7rem .8rem .9rem 0; }
+.takeaway-findings a { color:var(--red); font:normal clamp(1.6rem,3vw,2.8rem)/1 var(--serif); letter-spacing:-.04em; text-decoration-thickness:1px; }
+.takeaway-findings p { margin-top:.55rem; max-width:34ch; color:var(--sub); font-size:.92rem; }
 #atlas { margin:clamp(2rem,5vw,4rem) auto; }
-#lab { margin-top:clamp(2.7rem,6vw,5.5rem); }
+#timeline-chart { height:clamp(150px,30svh,315px); }
+#lab { margin:clamp(2.7rem,6vw,5.5rem) auto; }
 .exploration { margin-top:clamp(2.7rem,6vw,5rem); }
 .edition-links { margin:0 0 .8rem; }
 
@@ -63,12 +91,20 @@
 .lab-outside { opacity:0; }
 @media(prefers-reduced-motion:reduce) { .lab-genre,.lab-track i { transition:none; } }
 @media(max-height:670px) {
-  .cover { padding-block:.6rem; }
-  .cover .deck { max-width:52ch; font-size:.85rem; }
+  .cover { padding-block:.55rem; }
+  .cover h1 { max-width:20ch; }
+  .intro-prediction label { font-size:.82rem; }
+}
+@media(min-width:561px) and (max-height:480px) {
+  .cover { grid-template-columns:minmax(0,1fr); }
+  .cover-text { display:grid; grid-template-columns:minmax(0,1.23fr) minmax(0,1fr); gap:.8rem; align-items:center; }
+  .cover-photo { display:none; }
 }
 @media(max-width:760px) { .atlas-profile { grid-template-columns:1fr; } }
 @media(max-width:560px) {
   .mast-title span { margin-left:.1em; font-size:.58rem; }
+  .takeaway-findings { grid-template-columns:1fr; gap:.6rem; }
+  #prediction-status { flex-basis:100%; }
   .atlas-map { --tile:15px; grid-template-columns:2.45rem minmax(0,1fr); }
   .atlas-controls { gap:.45rem; font-size:.73rem; }
   .lab-stage { --lab-name:6.2rem; --lab-num:2.65rem; --lab-gap:.44rem; }
@@ -76,8 +112,13 @@
   .lab-controls select { padding-inline:.2rem; font-size:.76rem; }
   .lab-slider { font-size:.73rem; }
   .lab-genre-name { font-size:.8rem; }
+  #timeline-chart { height:clamp(148px,25svh,205px); }
 }
 @media(max-width:380px) {
   .cover { grid-template-columns:minmax(0,1fr) 58px; gap:.45rem; }
-  .cover h1 { font-size:1.67rem; }
+  .cover h1 { font-size:1.58rem; }
+  .figure-heading .chapter { line-height:1.2; font-size:.65rem; margin-bottom:0; }
+}
+@media(max-height:640px) {
+  #timeline-chart { height:clamp(90px,22svh,165px); }
 }

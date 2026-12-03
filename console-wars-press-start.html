@@ -7,22 +7,32 @@
   <title>Console Wars × Press Start | Does everyone play the same thing?</title>
   <link rel="stylesheet" href="console-wars.css?v=worldwide-hit">
   <script defer src="vendor/d3.v7.min.js"></script>
-  <link rel="stylesheet" href="console-wars-press-start.css?v=press-start">
-  <script defer src="console-wars-press-start.js?v=press-start"></script>
-  <script defer src="console-wars.js?v=press-start"></script>
+  <link rel="stylesheet" href="console-wars-press-start.css?v=chapters">
+  <script defer src="console-wars-press-start.js?v=chapters"></script>
+  <script defer src="console-wars.js?v=chapters"></script>
 </head>
 <body>
-  <a class="skip" href="#history">Skip to the timeline</a>
+  <a class="skip" href="#prediction">Skip to the prediction</a>
   <header class="mast frame" id="top">
     <a class="mast-title" href="#top">Console Wars <span>× Press Start</span></a>
-    <nav aria-label="Article"><a href="#atlas">Release atlas</a><a href="#reversal">Rankings</a><a href="#lab">Market lab</a><a href="#explorer">Find a game</a></nav>
+    <nav aria-label="Chapters"><a href="#prediction">Predict</a><a href="#history">History</a><a href="#rankings">Markets</a><a href="#agreement">Reveal</a><a href="#explorer">Explore</a></nav>
   </header>
   <main>
     <header class="cover frame">
       <div class="cover-text">
-        <p class="eyebrow">Video game sales · 1980–2016</p>
-        <h1>Does a worldwide hit mean we all liked the <em>same thing?</em></h1>
-        <p class="deck">Think of a game everyone you knew seemed to own. Keep it in mind for the game finder.</p>
+        <div class="cover-heading">
+          <p class="eyebrow chapter">01 · Make a prediction</p>
+          <h1>Does a worldwide hit mean we all liked the <em>same thing?</em></h1>
+        </div>
+        <form class="intro-prediction" id="prediction">
+          <label for="prediction-years">From 1996 to 2016, in how many years was the worldwide bestseller also #1 in North America, Europe, and Japan?</label>
+          <div class="prediction-entry">
+            <input id="prediction-years" name="years" type="number" inputmode="numeric" min="0" max="21" step="1" required>
+            <span aria-hidden="true">of 21</span>
+            <button type="submit">Save guess</button>
+            <p id="prediction-status" role="status"></p>
+          </div>
+        </form>
       </div>
       <figure class="cover-photo">
         <img src="images/console-world.webp" width="720" height="480" fetchpriority="high" alt="">
@@ -33,7 +43,7 @@
       <p id="load-status" role="status">Loading game sales…</p>
       <div class="history-scroll">
         <figure class="history-sheet">
-          <figcaption class="figure-heading"><h2 id="history-heading">When the same console led</h2><span class="units">Worldwide game sales · millions by release year</span></figcaption>
+          <figcaption class="figure-heading"><div><p class="eyebrow chapter">02 · Explore game history</p><h2 id="history-heading">When the same console led</h2></div><span class="units">Worldwide game sales · millions by release year</span></figcaption>
           <div class="history-layout">
             <div class="history-plot"><div class="period-key"><i aria-hidden="true"></i>1996–2004 · Shared console leader in all three markets</div><svg id="timeline-chart" role="img" aria-label="Worldwide game sales by console and release year"></svg></div>
             <aside class="year-file" aria-label="Selected year">
@@ -50,7 +60,7 @@
     </section>
 
     <section class="frame section" id="atlas" aria-labelledby="atlas-heading">
-      <header class="section-head"><p class="eyebrow">Release atlas</p><h2 id="atlas-heading">What was on the shelf in your year?</h2><p class="section-deck">Pick a year to see which consoles and games shaped it.</p></header>
+      <header class="section-head"><h3 id="atlas-heading">What was on the shelf in your year?</h3><p class="section-deck">Even in the biggest release year, sales were spread across several consoles. Pick another year and see if that changes.</p></header>
       <figure class="atlas-stage">
         <div class="atlas-header">
           <figcaption><h3>Game sales by console and release year</h3><p>Eight consoles with the most worldwide sales in the dataset</p></figcaption>
@@ -80,19 +90,8 @@
       </figure>
     </section>
 
-    <section class="prediction" aria-labelledby="guess-heading">
-      <div class="frame prediction-layout">
-        <div><span class="eyebrow">Make a guess</span><h2 id="guess-heading">How often did all three markets agree?</h2></div>
-        <div>
-          <p>If we track the worldwide bestseller for 21 years, how often will it also be #1 in North America, Europe and Japan?</p>
-          <div id="guess-options" role="group" aria-labelledby="guess-heading"><button type="button" aria-pressed="false" data-guess="rare">A few years</button><button type="button" aria-pressed="false" data-guess="some">About half</button><button type="button" aria-pressed="false" data-guess="often">Most years</button></div>
-          <p id="guess-status" role="status"></p>
-        </div>
-      </div>
-    </section>
-
     <section class="frame section" id="rankings" aria-labelledby="ranking-heading">
-      <header class="section-head"><p class="eyebrow">On the same console</p><h2 id="ranking-heading">Sharing a console didn’t mean sharing a favorite</h2><p class="section-deck">Follow the routes from one console to three local bestsellers.</p></header>
+      <header class="section-head"><p class="eyebrow chapter">03 · Discover regional differences</p><h2 id="ranking-heading">Did the same console have the same hit?</h2><p class="section-deck">Start with PlayStation, the sales leader in all three markets in 1996. Follow each route to see what people bought.</p></header>
       <div class="story-run regional-run">
         <figure class="story-sheet regional-sheet">
           <figcaption class="case-heading">
@@ -140,7 +139,7 @@
 
     <section class="reversal-section" id="reversal" aria-labelledby="reversal-heading">
       <div class="frame">
-        <header class="section-head"><p class="eyebrow">Across all consoles · 2012 releases</p><h2 id="reversal-heading">Change the market. Watch who wins.</h2><p class="section-deck">Scroll through the markets or choose one below the chart.</p></header>
+        <header class="section-head"><p class="eyebrow">Across all consoles · 2012 releases</p><h3 id="reversal-heading">Does the worldwide #1 stay on top?</h3><p class="section-deck">Follow the ranks of two hits as you scroll or choose a market.</p></header>
         <div class="story-run reversal-run">
           <figure class="story-sheet reversal-sheet">
             <figcaption class="reversal-summary"><h3 id="reversal-headline">Start with the worldwide chart</h3><p id="reversal-caption"></p></figcaption>
@@ -155,7 +154,7 @@
     </section>
 
     <section class="frame section" id="regions" aria-labelledby="audience-heading">
-      <header class="section-head"><p class="eyebrow">Where the copies went</p><h2 id="audience-heading">Two hits, different audiences</h2><p class="section-deck">In Japan, both games look different from the 2012 market as a whole.</p></header>
+      <header class="section-head"><h3 id="audience-heading">What did that rank change look like in sales?</h3><p class="section-deck">Compare each hit with the share of all 2012 releases sold in Japan.</p></header>
       <div class="story-run audience-run">
         <figure class="story-sheet audience-sheet">
           <figcaption><span class="eyebrow">2012 releases · Three markets</span><h3>Out of every 100 copies sold</h3></figcaption>
@@ -168,7 +167,7 @@
 
     <section class="agreement" id="agreement" aria-labelledby="agreement-heading">
       <div class="frame">
-        <header class="section-head"><p class="eyebrow">Across all consoles · 1996–2016 releases</p><h2 id="agreement-heading">When did all three markets agree?</h2><p class="section-deck">A filled mark means the worldwide bestseller also led that market.</p></header>
+        <header class="section-head"><p class="eyebrow chapter">04 · Reveal the answer</p><h2 id="agreement-heading">How often did the world agree?</h2><p class="section-deck">Across all consoles, 1996–2016. A filled mark means the worldwide bestseller also led that market.</p></header>
         <div class="agreement-layout">
           <div>
             <figure class="agreement-figure" aria-labelledby="agreement-heading">
@@ -182,18 +181,51 @@
             </div>
           </div>
           <div class="agreement-result">
-            <p class="agreement-score"><strong id="agreement-count"></strong><span id="agreement-total"></span></p>
             <h3>The worldwide #1 led all three markets</h3>
+            <div id="prediction-reveal" class="prediction-reveal" hidden>
+              <div class="prediction-row guess"><span>Your guess</span><strong id="prediction-guess-value"></strong><div class="prediction-tiles" id="prediction-guess-tiles" aria-hidden="true"></div></div>
+              <div class="prediction-row actual"><span>Actual result</span><strong id="prediction-actual-value"></strong><div class="prediction-tiles" id="prediction-actual-tiles" aria-hidden="true"></div></div>
+              <p id="prediction-difference"></p>
+            </div>
+            <p id="agreement-score" class="agreement-score"><strong id="agreement-count"></strong><span id="agreement-total"></span></p>
             <p id="agreement-summary"></p>
             <dl id="agreement-market-totals" aria-label="Years the worldwide bestseller finished first by market"></dl>
-            <p id="guess-result" hidden></p>
           </div>
         </div>
       </div>
     </section>
 
+    <section class="frame conclusion" id="takeaway" aria-labelledby="takeaway-heading">
+      <header class="section-head"><p class="eyebrow">What the charts showed</p><h2 id="takeaway-heading">The biggest game worldwide rarely led all three markets.</h2></header>
+      <ul class="takeaway-findings">
+        <li><a href="#rankings">9 years</a><p>All three markets shared a console leader from 1996 to 2004, and its biggest games often differed by market.</p></li>
+        <li><a href="#reversal">#1 to #12</a><p>That’s how far <i>Black Ops II</i> fell from the 2012 worldwide chart to Japan, where <i>Animal Crossing</i> topped the chart.</p></li>
+        <li><a href="#agreement">3 of 21 years</a><p>Only three worldwide bestsellers led all three markets. Every one was a Pokémon release.</p></li>
+      </ul>
+    </section>
+
+    <section class="frame exploration" id="explorer" aria-labelledby="finder-heading">
+      <p class="eyebrow chapter">05 · Explore your favorite games</p>
+      <h2 id="finder-heading" tabindex="-1">Who else was playing your game?</h2>
+      <p class="finder-intro">Look up a game everyone you knew seemed to own. How did its audience compare with other games from that year?</p>
+      <div class="audience-layout">
+        <div class="lookup">
+          <label for="find-title">Search by game title</label>
+          <div class="search-field">
+            <input id="find-title" type="search" placeholder="e.g. Mario Kart" autocomplete="off" aria-controls="search-results">
+            <div id="search-results" hidden></div>
+          </div>
+          <div class="examples" role="group" aria-label="Try a 2012 release"><p>Try a 2012 release</p></div>
+        </div>
+        <figure class="audience-plot">
+          <figcaption><h3 id="game-name"></h3><p>Out of every 100 copies sold across these three markets</p></figcaption>
+          <div id="share-chart"></div>
+          <p id="share-note" role="status"></p>
+        </figure>
+      </div>
+    </section>
     <section class="frame section" id="lab" aria-labelledby="lab-heading">
-      <header class="section-head"><p class="eyebrow">Market lab</p><h2 id="lab-heading">What if you were choosing which kind of game to make?</h2><p class="section-deck">Pick two markets and change how much each counts. Watch when the leading genre changes.</p></header>
+      <header class="section-head"><p class="eyebrow">Market lab</p><h3 id="lab-heading">What changes when you choose the audience?</h3><p class="section-deck">Go from one game to a whole genre. Give two markets different weights and see which kind of game comes out on top.</p></header>
       <figure class="lab-stage">
         <div class="lab-controls">
           <label>Release years<select id="lab-era"><option value="all">1980–2016</option><option value="1996">1996–2004</option><option value="2005">2005–2009</option><option value="2010">2010–2016</option></select></label>
@@ -214,25 +246,6 @@
       </figure>
     </section>
 
-    <section class="frame exploration" id="explorer" aria-labelledby="finder-heading">
-      <h2 id="finder-heading" tabindex="-1">Who else was playing your game?</h2>
-      <div class="audience-layout">
-        <div class="lookup">
-          <label for="find-title">Search by game title</label>
-          <div class="search-field">
-            <input id="find-title" type="search" placeholder="e.g. Mario Kart" autocomplete="off" aria-controls="search-results">
-            <div id="search-results" hidden></div>
-          </div>
-          <div class="examples" role="group" aria-label="Try a 2012 release"><p>Try a 2012 release</p></div>
-        </div>
-        <figure class="audience-plot">
-          <figcaption><h3 id="game-name"></h3><p>Out of every 100 copies sold across these three markets</p></figcaption>
-          <div id="share-chart"></div>
-          <p id="share-note" role="status"></p>
-        </figure>
-      </div>
-    </section>
-    <p class="frame story-takeaway">The game everyone around you knew could be a very different hit somewhere else.</p>
   </main>
   <footer class="frame"><p class="edition-links">A separate edition inspired by Ashwin Kannan’s <a href="https://ashwinkannan100.github.io/press-start-sales/">Press Start Sales</a> · <a href="console-wars.html">Original Console Wars</a></p><details><summary>Data and reading notes</summary>
     <p>Each year groups estimated lifetime software sales by the year a game was released. The file contains 16,323 dated game-platform records from 1980 to 2016. Early coverage is sparse, and later releases had less time to accumulate sales.</p>

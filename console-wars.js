@@ -555,6 +555,7 @@ function buildAgreement(annual) {
   totals.append('dt').text(m=>m.name);
   totals.append('dd').text((_,i)=>records.filter(d=>d.ranks[i]===1).length+' / '+records.length);
   select(records.find(d=>d.year===1998));
+  return {actual:shared.length,total:records.length};
 }
 
 function buildAudienceStory(year) {
@@ -606,9 +607,9 @@ d3.csv('data/vgsales.csv',row=>{
   buildRegionalStory(annual,records);
   buildReversal(annual.get(2012));
   buildAudienceStory(annual.get(2012));
-  buildAgreement(annual);
+  const agreement = buildAgreement(annual);
   const openAudience = buildAudience(annual);
-  document.dispatchEvent(new CustomEvent('game-sales-ready',{detail:{records,annual}}));
+  document.dispatchEvent(new CustomEvent('game-sales-ready',{detail:{records,annual,agreement}}));
   function followAnchor() {
     const [id,query] = location.hash.slice(1).split('?');
     const target = byId(id);

@@ -1,5 +1,46 @@
 'use strict';
 
+const predictionForm = document.querySelector('#prediction');
+const predictionInput = document.querySelector('#prediction-years');
+const predictionStatus = document.querySelector('#prediction-status');
+const predictionKey = 'press-start-agreement-guess';
+let prediction = sessionStorage.getItem(predictionKey);
+let agreementResult;
+
+function showPrediction() {
+  if(!agreementResult || prediction===null)return;
+  const {actual,total} = agreementResult;
+  const guess = Number(prediction);
+  const gap = Math.abs(guess-actual);
+  for(const [type,value] of [['guess',guess],['actual',actual]]){
+    byId('prediction-'+type+'-value').textContent=value+' of '+total+' years';
+    d3.select('#prediction-'+type+'-tiles').selectAll('span').data(d3.range(total)).join('span')
+      .classed('filled',i=>i<value);
+  }
+  byId('prediction-difference').textContent=gap===0?'You got it exactly right.':
+    'Your guess was '+gap+' year'+(gap===1?'':'s')+' '+(guess>actual?'higher':'lower')+' than the result.';
+  byId('agreement-score').hidden=true;
+  byId('prediction-reveal').hidden=false;
+}
+
+function markPrediction() {
+  predictionStatus.textContent='Saved. Keep scrolling for the reveal.';
+  predictionForm.querySelector('button').textContent='Update guess';
+}
+
+if(prediction!==null){
+  predictionInput.value=prediction;
+  markPrediction();
+}
+
+predictionForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  prediction=predictionInput.value;
+  sessionStorage.setItem(predictionKey,prediction);
+  markPrediction();
+  showPrediction();
+});
+
 function buildReleaseAtlas(annual) {
   const totals = d3.rollup(
     Array.from(annual.values()).flatMap(d=>Array.from(d.platforms)),
@@ -145,6 +186,8 @@ function buildMarketLab(records) {
 }
 
 document.addEventListener('game-sales-ready',event=>{
+  agreementResult=event.detail.agreement;
+  showPrediction();
   buildReleaseAtlas(event.detail.annual);
   buildMarketLab(event.detail.records);
 },{once:true});
