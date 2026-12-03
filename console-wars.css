@@ -44,6 +44,8 @@ h1,h2,h3,h4,.deck { font-family:var(--serif); font-weight:400; }
 h1 { max-width:19ch; font-size:clamp(3.1rem,5.65vw,5.45rem); letter-spacing:-.062em; line-height:.98; margin:.16em 0 .2em; }
 h1 em { color:var(--red); font-weight:400; }
 .deck { max-width:48ch; color:var(--sub); font-family:inherit; font-size:clamp(.97rem,1.55vw,1.22rem); line-height:1.35; }
+.cover-byline { margin-top:.5rem; color:var(--sub); font-size:.78rem; }
+.cover-byline span { white-space:nowrap; }
 .detail-link,.text-button { color:var(--red); }
 .cover-photo { background:var(--night); box-shadow:5px 5px 0 #d4b7ba; }
 .cover-photo img { width:100%; height:auto; aspect-ratio:1.57; display:block; object-fit:cover; }
