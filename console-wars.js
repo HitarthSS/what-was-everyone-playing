@@ -597,7 +597,7 @@ function buildAudienceStory(year) {
 d3.csv('data/vgsales.csv',row=>{
   const year=Number(row.Year);
   if(year<1980 || year>2016 || !Number.isInteger(year))return null;
-  return {year,title:row.Name,platform:row.Platform,global:Math.round(Number(row.Global_Sales)*100),
+  return {year,title:row.Name,platform:row.Platform,genre:row.Genre,global:Math.round(Number(row.Global_Sales)*100),
     local:markets.map(({field})=>Math.round(Number(row[field])*100))};
 }).then(records=>{
   const annual=summarize(records);
@@ -608,6 +608,7 @@ d3.csv('data/vgsales.csv',row=>{
   buildAudienceStory(annual.get(2012));
   buildAgreement(annual);
   const openAudience = buildAudience(annual);
+  document.dispatchEvent(new CustomEvent('game-sales-ready',{detail:{records,annual}}));
   function followAnchor() {
     const [id,query] = location.hash.slice(1).split('?');
     const target = byId(id);
@@ -618,7 +619,7 @@ d3.csv('data/vgsales.csv',row=>{
     if(target?.matches('.year-ribbon button'))target.click();
     else target?.scrollIntoView();
   }
-  document.querySelectorAll('#region-link,#leading-game,#pick-title,#agreement-game,#match-record a').forEach(link=>{
+  document.querySelectorAll('#region-link,#leading-game,#pick-title,#agreement-game,#match-record a,#atlas-game').forEach(link=>{
     link.addEventListener('click',event=>{
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
       event.preventDefault();
