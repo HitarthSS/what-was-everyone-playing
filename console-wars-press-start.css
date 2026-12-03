@@ -29,6 +29,7 @@
 .cover-photo img { filter:grayscale(100%); }
 h1,h2,h3,h4 { letter-spacing:-.025em; line-height:1.12; font-weight:680; }
 .cover h1 { max-width:18ch; font-size:clamp(2.25rem,5vw,4.45rem); line-height:1.04; letter-spacing:-.046em; }
+.opening-deck { max-width:52ch; color:var(--sub); }
 h2 { font-size:clamp(1.95rem,3.7vw,3.35rem); }
 h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 .eyebrow { text-transform:none; letter-spacing:.015em; }
@@ -55,7 +56,36 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 .comparison-milestones button { color:var(--night-sub); text-decoration:underline; padding:.18rem 0; min-height:28px; font-size:.75rem; }
 .comparison-milestones button[aria-pressed=true] { color:var(--peach); font-weight:700; }
 .comparison-years :focus-visible { outline-color:var(--mint); }
-.reversal-summary h4 { max-width:20ch; color:var(--night-ink); font-size:clamp(1.15rem,2.3vw,2.15rem); }
+.reversal-section { padding-bottom:clamp(2rem,5vw,4rem); }
+.reversal-section .chapter { color:var(--mint); }
+.scorecard .comparison-years { border-bottom:1px solid #64746b; padding-bottom:.8rem; margin-bottom:0; }
+.world-winner { display:flex; align-items:end; justify-content:space-between; gap:1rem; padding-block:1.2rem; }
+.world-winner h3 { font-size:clamp(1.55rem,3.6vw,3.3rem); margin:.2rem 0; }
+.world-winner p { color:var(--night-sub); font-size:.88rem; }
+.scorecard-result { flex:0 0 auto; max-width:13rem; }
+.scorecard-result strong { color:var(--mint); font-size:clamp(1.55rem,3.6vw,3.3rem); line-height:1.1; }
+.scorecard-markets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid #64746b; }
+.scorecard-markets article { min-width:0; padding:clamp(.85rem,2vw,1.6rem); border-top:3px solid #64746b; }
+.scorecard-markets article + article { border-left:1px solid #64746b; }
+.scorecard-markets article.market-match { border-top-color:var(--mint); }
+.scorecard-markets article.na { --market-color:#aad0e7; }
+.scorecard-markets article.eu { --market-color:var(--mint); }
+.scorecard-markets article.jp { --market-color:var(--peach); }
+.scorecard-markets h4 { display:flex; gap:.45rem; align-items:center; color:var(--market-color); font-size:.95rem; }
+.scorecard-rank { display:block; font-size:clamp(1.95rem,4vw,3.75rem); line-height:1.1; margin:.4rem 0 .15rem; }
+.market-match .scorecard-rank { color:var(--mint); }
+.scorecard-label,.scorecard-sales { color:var(--night-sub); font-size:.81rem; }
+.scorecard-local-label { margin-top:1rem; border-top:1px solid #64746b; padding-top:.65rem; }
+.scorecard-titles a { display:block; font-weight:650; margin:.22rem 0; overflow-wrap:anywhere; }
+.reversal-section a:focus-visible { outline-color:var(--mint); }
+.story-link { display:inline-block; margin-top:1rem; color:var(--mint); }
+#regions { padding-top:0; }
+.sales-comparison { padding:1.15rem 0 .75rem; }
+.sales-comparison summary { font-size:.9rem; color:var(--sub); }
+.sales-comparison .audience-sheet { position:static; margin-top:.7rem; }
+.prediction-checkpoint { display:grid; grid-template-columns:1fr 1fr; gap:1rem 2rem; align-items:center; padding-top:1.25rem; }
+.prediction-checkpoint h2 { font-size:clamp(1.12rem,2.25vw,1.65rem); letter-spacing:-.018em; }
+.prediction-checkpoint .section-deck { margin-top:.35rem; font-size:.9rem; }
 .no-benchmark .copy-bar::after { display:none; }
 #audience-reference[hidden] { display:none; }
 .period-key i { background:var(--run-shade); }
@@ -94,6 +124,30 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 #agreement-score[hidden] { display:none; }
 .finder-intro { margin:-.5rem 0 1.5rem; color:var(--sub); }
 #explorer > .chapter { margin-bottom:.55rem; }
+.examples button { min-height:44px; }
+.challenge-actions button { min-height:44px; padding:.5rem .75rem; border:1px solid var(--gray); font-weight:650; font-size:.86rem; }
+.challenge-actions button:not(:disabled):hover { background:var(--run-shade); }
+.game-challenge { background:var(--panel); border:1px solid var(--rule); padding:clamp(.85rem,2.4vw,2rem); }
+.challenge-header { display:flex; flex-wrap:wrap; gap:.25rem 1rem; justify-content:space-between; margin-bottom:.65rem; }
+#challenge-score { color:var(--red); font-size:.8rem; font-weight:650; }
+#game-clue { color:var(--sub); font-size:.9rem; margin:.35rem 0 .85rem; }
+#game-guesses { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
+#game-guesses button { display:flex; align-items:center; justify-content:center; gap:.4rem; min-height:48px; padding:.28rem .38rem; border:1px solid var(--gray); font-weight:620; font-size:.86rem; line-height:1.2; }
+#game-guesses button[aria-pressed=true],#game-guesses button.answer { border-color:var(--red); background:var(--run-shade); }
+#game-guesses button.answer { box-shadow:inset 0 -3px var(--red); }
+#game-guesses button:disabled { cursor:default; }
+.challenge-actions { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.65rem; }
+#check-game:not(:disabled) { background:var(--red); color:white; border-color:var(--red); }
+#check-game:disabled { color:var(--sub); cursor:default; }
+#game-feedback:not(:empty) { margin-top:.65rem; font-weight:650; }
+#game-feedback:focus { outline:none; }
+.game-sales-tiles { display:grid; grid-template-columns:repeat(20,minmax(0,1fr)); max-width:32rem; gap:2px; margin-top:.9rem; }
+.game-sales-tiles span { aspect-ratio:1.5; background:var(--market-color); }
+.game-units { color:var(--sub); font-size:.78rem; margin-top:.4rem; }
+#game-market-results { margin:.6rem 0 0; }
+#game-market-results div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.15rem .55rem; padding:.36rem 0; border-top:1px solid var(--rule); font-size:.83rem; }
+#game-market-results dt { color:var(--market-color); font-weight:650; }
+#game-market-results dd { margin:0; }
 .conclusion { padding-top:clamp(2.3rem,6vw,5rem); }
 .takeaway-findings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:0; padding:0; list-style:none; }
 .takeaway-findings li { border-top:2px solid var(--red); padding:.7rem .8rem .9rem 0; }
@@ -131,8 +185,11 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 .atlas-profile { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1fr); gap:.7rem clamp(1rem,5vw,4rem); padding-top:.9rem; border-top:1px solid #64746b; }
 .atlas-total { font-family:var(--serif); letter-spacing:-.035em; }
 .atlas-total strong { color:var(--peach); font:normal clamp(2.15rem,4vw,3.7rem)/1.08 var(--serif); }
-#atlas-note,#atlas-game,#atlas-regional { font-size:.85rem; }
-#atlas-game,#atlas-regional { display:block; width:fit-content; margin-top:.35rem; color:var(--mint); }
+#atlas-note,#atlas-regional { color:var(--night-sub); font-size:.85rem; }
+.atlas-world-hit { display:grid; gap:.18rem; margin:.75rem 0; border-left:2px solid var(--mint); padding-left:.55rem; }
+.atlas-world-hit span,.atlas-world-hit strong { font-size:.8rem; }
+#atlas-game,#atlas-regional { width:fit-content; color:var(--mint); }
+#atlas-game { font-weight:680; }
 .atlas-profile h4 { margin-bottom:.35rem; font:600 .78rem var(--mono); }
 .atlas-bar { display:grid; grid-template-columns:minmax(6.9rem,1fr) minmax(0,1.45fr) 4.1rem; align-items:center; gap:.42rem; padding:.18rem 0; font-size:.79rem; }
 .atlas-bar-track { height:.55rem; background:var(--tile-zero); }
@@ -195,6 +252,7 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 }
 @media(max-width:760px) {
   .atlas-profile { grid-template-columns:1fr; }
+  .prediction-checkpoint { grid-template-columns:1fr; }
   .regional-milestones small { display:none; }
   .regional-milestones button { min-height:34px; }
   .comparison-years { margin-bottom:.55rem; }
@@ -213,6 +271,14 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
   .genre-rows { --genre-name:5.4rem; --genre-value:2.65rem; --genre-gap:.55rem; }
   .genre-measure { font-size:.79rem; }
   .genre-axis span:nth-child(even) { display:none; }
+  .world-winner { align-items:start; flex-direction:column; }
+  .scorecard-markets { grid-template-columns:1fr; }
+  .scorecard-markets article { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1fr); column-gap:.75rem; align-items:start; }
+  .scorecard-markets article + article { border-left:0; }
+  .scorecard-markets :is(h4,.scorecard-rank,.scorecard-label) { grid-column:1; }
+  .scorecard-local { grid-column:2; grid-row:1/4; padding-left:.7rem; border-left:1px solid #64746b; }
+  .scorecard-local-label { margin-top:0; border-top:0; padding-top:0; }
+  #game-guesses button { font-size:.75rem; }
   .regional-sheet .regional-milestones { position:relative; grid-template-columns:repeat(11, minmax(2.5rem,1fr)); gap:.15rem; overflow-x:auto; }
   .regional-milestones button { font-size:.72rem; }
   .regional-milestones button:focus-visible { outline-offset:-2px; }

@@ -156,9 +156,7 @@ function copiesPerHundred(sales) {
   return {exact,counts,total};
 }
 
-function buildAudience(annual) {
-  const index = Array.from(annual.values()).flatMap(year=>year.games).sort((a,b)=>b.global-a.global);
-  const input = byId('find-title'), results = byId('search-results');
+function buildAudienceBars(annual) {
   const rows = d3.select('#share-chart').selectAll('section').data(markets).join('section').attr('class',m=>m.key);
   const labels = rows.append('h4');
   labels.append('i').attr('class','market-marker').attr('aria-hidden','true');
@@ -168,11 +166,7 @@ function buildAudience(annual) {
   pairs.append('span').attr('class','compare-label');
   pairs.append('span').attr('class','compare-track').attr('aria-hidden','true').append('i');
   pairs.append('strong').attr('class','compare-value');
-  const examples = d3.select('.examples').selectAll('button')
-    .data(['FIFA Soccer 13','Halo 4','Animal Crossing: New Leaf'].map(title=>annual.get(2012).games.find(g=>g.title===title)))
-    .join('button').attr('type','button').text(g=>g.title).on('click',(_,game)=>choose(game));
-
-  function display(game) {
+  return game=>{
     const selected = copiesPerHundred(game.local);
     const benchmark = copiesPerHundred(annual.get(game.year).regions.map(region=>region.total));
     const comparison = {game:selected,year:benchmark};
@@ -186,6 +180,19 @@ function buildAudience(annual) {
     pairs.select('.compare-label').text(d=>d.kind==='game'?'This game':'All '+game.year+' releases');
     pairs.select('.compare-track i').style('width',d=>comparison[d.kind].exact[d.i]+'%');
     pairs.select('.compare-value').text(d=>comparison[d.kind].total?comparison[d.kind].counts[d.i]:'—');
+  };
+}
+
+function buildAudience(annual,renderGame=buildAudienceBars(annual)) {
+  const index = Array.from(annual.values()).flatMap(year=>year.games).sort((a,b)=>b.global-a.global);
+  const input = byId('find-title'), results = byId('search-results');
+  const examples = d3.select('.examples').selectAll('button')
+    .data(['FIFA Soccer 13','Halo 4','Animal Crossing: New Leaf'].map(title=>annual.get(2012).games.find(g=>g.title===title)))
+    .join('button').attr('type','button').text(g=>g.title).on('click',(_,game)=>choose(game));
+  let active;
+  function display(game) {
+    if(game!==active)renderGame(game);
+    active=game;
     examples.attr('aria-pressed',g=>g===game);
     results.hidden = true;
     input.value = '';
@@ -224,6 +231,17 @@ function buildAudience(annual) {
   });
   lookup.addEventListener('focusout',event=>{if(!lookup.contains(event.relatedTarget))results.hidden=true;});
   display(examples.datum());
+  const next=byId('next-game');
+  if(next){
+    const deck=d3.shuffle(index.filter(game=>game.global>=100 && d3.sum(game.local)>0));
+    let cursor=0;
+    next.onclick=()=>{
+      let game=deck[cursor++%deck.length];
+      if(game===active)game=deck[cursor++%deck.length];
+      choose(game);
+      byId('game-name').focus({preventScroll:true});
+    };
+  }
   return params=>{
     const game = annual.get(Number(params.get('year')))?.games.find(g=>g.title===params.get('game'));
     if(game)display(game);
@@ -598,7 +616,7 @@ function buildAgreement(annual) {
   labels.append('dd');
   function select(d) {
     buttons.attr('aria-pressed',item=>item===d);
-    byId('agreement-year').textContent=d.year+' · Worldwide #1';
+    byId('agreement-year').textContent=d.year+' releases · Worldwide #1';
     byId('agreement-game').textContent=d.game.title;
     byId('agreement-game').href=audienceLink(d.year,d.game.title);
     labels.select('dd').text((_,i)=>'#'+d.ranks[i]);
@@ -634,7 +652,7 @@ function buildAudienceStory(annual) {
   const order = [2,1,0];
   const chart = d3.select('#audience-rows');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let rows,progress=0;
+  let rows,progress=run?0:2.5;
   function draw(position){
     progress=position;
     const current = Math.min(2,Math.floor(position+.43));
@@ -680,7 +698,7 @@ function buildAudienceStory(annual) {
     draw(progress);
   }
   selectYear(2012);
-  scrollStory(run,2.5,draw);
+  if(run)scrollStory(run,2.5,draw);
   return selectYear;
 }
 
@@ -707,7 +725,7 @@ loadSales().then(records=>{
   byId('load-status').textContent='';
   buildTimeline(annual);
   const openRegional = buildRegionalStory(annual,records);
-  const showRanks = buildReversal(annual);
+  const showRanks = byId('scorecard-markets')?buildScorecard(annual):buildReversal(annual);
   const showAudience = buildAudienceStory(annual);
   const yearPicker = byId('reversal-year');
   function compareYear(year){
@@ -720,7 +738,7 @@ loadSales().then(records=>{
     d3.selectAll('[data-comparison-year]').on('click',function(){compareYear(+this.dataset.comparisonYear);});
   }
   const agreement = buildAgreement(annual);
-  const openAudience = buildAudience(annual);
+  const openAudience = buildAudience(annual,byId('game-guesses')?buildGameChallenge(annual):undefined);
   document.dispatchEvent(new CustomEvent('game-sales-ready',{detail:{records,annual,agreement}}));
   function followAnchor() {
     const [id,query] = location.hash.slice(1).split('?');
@@ -736,13 +754,13 @@ loadSales().then(records=>{
     }
     else target?.scrollIntoView();
   }
-  document.querySelectorAll('#region-link,#leading-game,#pick-title,#agreement-game,#match-record a,#atlas-game,#atlas-regional,#compare-regional-year').forEach(link=>{
-    link.addEventListener('click',event=>{
-      if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
-      event.preventDefault();
-      if(link.hash!==location.hash)history.pushState(null,'',link.hash);
-      followAnchor();
-    });
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a');
+    if(!link || !/^#(?:regional-\d+|reversal\?|explorer\?)/.test(link.getAttribute('href') || '') ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    if(link.hash!==location.hash)history.pushState(null,'',link.hash);
+    followAnchor();
   });
   window.addEventListener('hashchange',followAnchor);
   followAnchor();

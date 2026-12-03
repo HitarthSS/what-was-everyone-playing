@@ -72,7 +72,7 @@ function buildReleaseAtlas(annual) {
   buttons.selectAll('.atlas-tile').data(d=>platforms.map(code=>({code,year:d.year,value:d.platforms.get(code)?.global ?? 0})))
     .join('span').attr('class','atlas-tile').attr('aria-hidden','true')
     .style('background',d=>d.value?heat(d.value):null)
-    .attr('title',d=>consoleName(d.code)+' · '+d.year+' · '+copies(d.value)+' copies');
+    .attr('title',d=>consoleName(d.code)+' · '+d.year+' releases · '+copies(d.value)+' copies');
   const nodes = buttons.nodes();
 
   function select(year,keepVisible=true) {
@@ -84,16 +84,18 @@ function buildReleaseAtlas(annual) {
     buttons.attr('aria-pressed',item=>item===d).attr('tabindex',item=>item===d?0:-1);
     slider.value=year;
     byId('atlas-value').textContent=year;
-    byId('atlas-profile-year').textContent=year+(d===peak?' · Biggest release year':' releases');
+    byId('atlas-profile-year').textContent=year+' releases'+(d===peak?' · Highest sales total':'');
     byId('atlas-total').textContent=copies(d.total);
     byId('atlas-note').textContent=(top.length===1?'The leading console made':'The top '+top.length+' consoles made')+
       ' up '+share(fraction)+' of worldwide game sales for '+year+' releases.';
     const link = byId('atlas-game');
-    link.textContent=d.topTitle+' · leading console’s biggest game';
-    link.href=audienceLink(year,d.topTitle);
+    const winner=d.games[0];
+    link.textContent=winner.title;
+    link.href=audienceLink(year,winner.title);
+    byId('atlas-game-sales').textContent=copies(winner.global)+' copies';
     const regional = byId('atlas-regional');
     regional.href='#regional-'+year;
-    regional.textContent='Compare '+year+' across markets';
+    regional.textContent='Compare '+year+' releases across markets';
     const rows = bars.selectAll('.atlas-bar').data(top).join(enter=>{
       const row = enter.append('div').attr('class','atlas-bar');
       row.append('span').attr('class','atlas-bar-name');
@@ -223,6 +225,112 @@ function buildMarketLab(genreShares) {
     draw();
   });
   configure();
+}
+
+function buildScorecard(annual) {
+  const yearPicker = byId('reversal-year');
+  d3.select(yearPicker).selectAll('option').data(years).join('option').text(year=>year);
+  const milestones = d3.selectAll('[data-comparison-year]');
+  const cards = d3.select('#scorecard-markets').selectAll('article').data(markets).join('article').attr('class',m=>m.key);
+  const headers=cards.append('h4');
+  headers.append('i').attr('class','market-marker').attr('aria-hidden','true');
+  headers.append('span').text(m=>m.name);
+  cards.append('strong').attr('class','scorecard-rank');
+  cards.append('p').attr('class','scorecard-label');
+  const local = cards.append('div').attr('class','scorecard-local');
+  local.append('p').attr('class','eyebrow scorecard-local-label');
+  local.append('div').attr('class','scorecard-titles');
+  local.append('p').attr('class','scorecard-sales');
+  function selectYear(year){
+    const {games,regions}=annual.get(year);
+    const winner=games[0];
+    const results=markets.map((_,i)=>{
+      const highest=d3.max(games,g=>g.local[i]);
+      const leaders=regions[i].total>0?games.filter(g=>g.local[i]===highest):[];
+      const rank=winner.local[i]>0?salesRank(games,winner,g=>g.local[i]):null;
+      return {leaders,highest,rank};
+    });
+    const covered=results.filter(d=>d.leaders.length).length;
+    const wins=results.filter(d=>d.rank===1).length;
+    yearPicker.value=year;
+    milestones.attr('aria-pressed',function(){return +this.dataset.comparisonYear===year;});
+    const link=byId('scorecard-game');
+    link.textContent=winner.title;
+    link.href=audienceLink(year,winner.title);
+    byId('scorecard-units').textContent=copies(winner.global)+' copies worldwide · '+year+' release';
+    byId('scorecard-count').textContent=wins+' of '+covered;
+    byId('scorecard-context').textContent='markets ranked it #1'+(covered<markets.length?' (with recorded sales)':'');
+    cards.classed('market-match',(_,i)=>results[i].rank===1);
+    cards.select('.scorecard-rank').text((_,i)=>results[i].rank?'#'+results[i].rank:'—');
+    cards.select('.scorecard-label').text((_,i)=>results[i].rank===1?'Worldwide hit also won here':
+      results[i].rank?'Local rank of the worldwide hit':results[i].leaders.length?'No copies recorded for the worldwide hit':'No sales recorded for this market');
+    local.property('hidden',(_,i)=>!results[i].leaders.length);
+    local.select('.scorecard-local-label').text((_,i)=>results[i].leaders.length>1?'Tied for local #1':'Local #1');
+    local.select('.scorecard-titles').selectAll('a').data((_,i)=>results[i].leaders).join('a')
+      .text(game=>game.title).attr('href',game=>audienceLink(year,game.title));
+    local.select('.scorecard-sales').text((_,i)=>copies(results[i].highest)+' copies'+(results[i].leaders.length>1?' each':''));
+  }
+  selectYear(2012);
+  return selectYear;
+}
+
+function buildGameChallenge(annual) {
+  const guessButtons=d3.select('#game-guesses').selectAll('button').data(markets).join('button')
+    .attr('type','button').attr('class',m=>m.key);
+  guessButtons.append('i').attr('class','market-marker').attr('aria-hidden','true');
+  guessButtons.append('span').text(m=>m.name);
+  const rows=d3.select('#game-market-results').selectAll('div').data(markets).join('div').attr('class',m=>m.key);
+  rows.append('dt').text(m=>m.name);
+  rows.append('dd');
+  const check=byId('check-game'), skip=byId('reveal-game'), result=byId('game-result');
+  let active,choice,round=0,attempts=0,correct=0,revealed=false;
+  function show(score){
+    if(revealed || (score && choice===null))return;
+    revealed=true;
+    const {local,year} = active;
+    const mix=copiesPerHundred(local);
+    const biggest=d3.max(local);
+    const winners=markets.filter((_,i)=>local[i]===biggest);
+    const right=score && local[choice]===biggest;
+    if(score){attempts++;correct+=Number(right);}
+    byId('challenge-score').textContent=correct+' correct / '+attempts+(attempts===1?' guess':' guesses');
+    const places=new Intl.ListFormat('en').format(winners.map(m=>m.name));
+    byId('game-feedback').textContent=(score?(right?'Correct. ':'Your pick: '+markets[choice].name+'. '):'')+
+      (winners.length===1?'Most copies sold in '+places+'.':'The lead was tied between '+places+'.');
+    guessButtons.property('disabled',true).classed('answer',m=>winners.includes(m));
+    check.disabled=true;
+    skip.hidden=true;
+    d3.select('#game-sales-tiles').selectAll('span').data(markets.flatMap((m,i)=>Array(mix.counts[i]).fill(m.key)))
+      .join('span').attr('class',key=>key);
+    rows.select('dd').text((_,i)=>{
+      const rank=local[i]>0?' · #'+salesRank(annual.get(year).games,active,g=>g.local[i])+' locally':' · no recorded sales';
+      return mix.counts[i]+' of 100 · '+copies(local[i])+' copies'+rank;
+    });
+    result.hidden=false;
+    byId('game-feedback').focus({preventScroll:true});
+  }
+  guessButtons.on('click',(_,m)=>{
+    choice=markets.indexOf(m);
+    guessButtons.attr('aria-pressed',item=>item===m);
+    check.disabled=false;
+  });
+  check.onclick=()=>show(true);
+  skip.onclick=()=>show(false);
+  return game=>{
+    active=game;
+    choice=null;
+    round++;
+    revealed=false;
+    const canPlay=d3.sum(game.local)>0;
+    byId('challenge-round').textContent='Round '+round;
+    byId('game-name').textContent=game.title;
+    byId('game-clue').textContent=game.year+' release · '+copies(game.global)+' copies worldwide';
+    byId('game-feedback').textContent=canPlay?'':'No sales were recorded in these three markets.';
+    guessButtons.attr('aria-pressed','false').classed('answer',false).property('disabled',!canPlay);
+    check.disabled=true;
+    skip.hidden=!canPlay;
+    result.hidden=true;
+  };
 }
 
 document.addEventListener('game-sales-ready',event=>{
