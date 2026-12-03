@@ -30,6 +30,8 @@
 h1,h2,h3,h4 { letter-spacing:-.025em; line-height:1.12; font-weight:680; }
 .cover h1 { max-width:18ch; font-size:clamp(2.25rem,5vw,4.45rem); line-height:1.04; letter-spacing:-.046em; }
 .opening-deck { max-width:52ch; color:var(--sub); }
+.byline { margin-top:.5rem; color:var(--sub); font-size:.78rem; }
+.byline span { white-space:nowrap; }
 h2 { font-size:clamp(1.95rem,3.7vw,3.35rem); }
 h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 .eyebrow { text-transform:none; letter-spacing:.015em; }
@@ -249,6 +251,8 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
   .cover-text { display:grid; grid-template-columns:minmax(0,1.23fr) minmax(0,1fr); gap:.8rem; align-items:center; }
   .cover-photo { display:none; }
   .cover h1 { font-size:clamp(1.65rem,4vw,2.5rem); }
+  .opening-deck { font-size:.9rem; line-height:1.35; }
+  .byline { margin-top:.25rem; line-height:1.25; }
 }
 @media(max-width:760px) {
   .atlas-profile { grid-template-columns:1fr; }
@@ -289,6 +293,8 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
   .cover { grid-template-columns:minmax(0,1fr) 58px; gap:.45rem; }
   .intro-prediction { grid-column:1/-1; }
   .cover-text { display:contents; }
+  .cover-summary { grid-column:1/-1; }
+  .opening-deck { font-size:.9rem; line-height:1.4; }
   .cover-photo { grid-column:2; grid-row:1; }
   .cover h1 { font-size:1.5rem; }
   .figure-heading .chapter { line-height:1.2; font-size:.65rem; margin-bottom:0; }
