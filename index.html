@@ -1,65 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1120">
-  <title>What was everyone playing? · Game sales, 1980–2016</title>
-  <link rel="stylesheet" href="generations.css">
-  <script src="vendor/d3.v7.min.js" defer></script><script src="game-sales.js" defer></script><script src="regional-games.js" defer></script><script src="generations.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Console Wars</title>
+  <link rel="canonical" href="https://hitarthss.github.io/what-was-everyone-playing/console-wars.html">
+  <meta http-equiv="refresh" content="0; url=console-wars.html">
 </head>
 <body>
-  <header class="mast wrap"><a href="#top" class="wordmark">Game sales</a><nav aria-label="Article"><a href="#timeline">Timeline</a><a href="#regions">Regional view</a><a href="#notes">Data notes</a></nav></header>
-  <main id="top" class="wrap">
-    <header class="intro"><div><p class="kicker">Game sales · 1980–2016</p><h1>What was everyone playing?</h1></div><p>When the same console led three markets, did people take home the same games?</p></header>
-    <section id="timeline" class="story-grid" aria-label="Console game sales from 1980 to 2016">
-      <div class="timeline-stage">
-      <div class="instrument">
-      <div class="toolbar">
-        <label>Market<select id="market"></select></label>
-        <p>Scroll or drag the slider to change years.</p>
-      </div>
-      <div class="chart-heading"><div><h2 id="plot-title">Game sales across generations</h2><p id="plot-note">Estimated worldwide copies by game release year</p></div><div class="key" id="key"></div></div>
-      <svg id="chart" role="img" aria-label="Console game sales by release year"></svg>
-      <p id="chart-note" class="chart-note"></p>
-      <div class="transport"><button type="button" id="play">Play timeline</button><button type="button" class="step" id="prev" aria-label="Previous year">−</button><label class="sr" for="year">Release year</label><input id="year" type="range" value="1980" min="1980" max="2016"><button type="button" class="step" id="next" aria-label="Next year">+</button><output for="year" id="year-label">1980</output></div>
-      <details class="game-shares" open>
-        <summary id="games-title">Top games in 1980</summary>
-        <div class="shares-heading"><p class="shares-help">Select a game to see its share.</p><button type="button" id="show-lineups" aria-haspopup="dialog">Compare lineups</button></div>
-        <p id="shares-empty" hidden>No recorded game sales for these consoles in this market and year.</p>
-        <div id="game-shares"></div>
-        <a id="compare-game" href="#regions">Compare games across regions</a>
-      </details>
-      <p id="status" role="status">Loading the sales data…</p>
-      </div>
-      <aside class="regional-story" aria-labelledby="leaders-heading">
-        <header><span class="kicker" id="leaders-year"></span><h2 id="leaders-heading">Regional bestsellers</h2></header>
-        <div class="leader-columns" aria-hidden="true"><span>Market / console leader</span><span>Top game across consoles</span></div>
-        <div class="leader-flow">
-          <div id="leader-markets"></div>
-          <svg id="leader-paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div id="leader-games"></div>
-        </div>
-        <p id="leader-caption"></p>
-      </aside>
-      </div>
-    </section>
-    <dialog id="inside" aria-labelledby="slice-title">
-      <form method="dialog"><button type="submit">Close</button></form>
-      <div class="section-head"><div><p class="kicker" id="slice-label"></p><h2 id="slice-title">Best-selling games</h2></div><p id="slice-copy"></p></div>
-      <div class="lineup-controls" role="group" aria-label="Choose which lineup to inspect"><button type="button" id="current-lineup" aria-pressed="true">Selected year</button><button type="button" id="prior-lineup" aria-pressed="false">Previous year</button></div>
-      <div id="libraries" class="libraries"></div>
-    </dialog>
-    <section id="regions" aria-labelledby="regions-title">
-      <div class="section-head"><h2 id="regions-title">Where did 100 copies sell?</h2><p>Each mark is one copy out of 100 sold across these three markets.</p></div>
-      <div class="region-explorer">
-        <div class="region-controls"><label>Release year<select id="regional-year"></select></label><label>Game<select id="regional-game"></select></label></div>
-        <figure id="copy-chart"><figcaption class="sr">Distribution of estimated copies across three markets</figcaption></figure>
-        <div id="regional-details"></div>
-        <p id="regional-note" role="status"></p>
-      </div>
-    </section>
-    <section class="ending"><h2>One console, three bestsellers</h2><p>In 2004, three markets shared one leading console and had three different best-selling games.</p></section>
-  </main>
-  <footer id="notes"><div class="wrap"><details><summary>Data notes and sources</summary><p>Each curve adds the estimated copies sold by games released on that platform in a given year. Sales are grouped by release year. The file gives no dates for individual purchases or play sessions.</p><p>The 100-copy charts compare one title with all games from its release year. Both distributions use the sum of copies in North America, Europe, and Japan. Each set of 100 dots is rounded to whole copies. For game rankings, we add together platform versions listed under the same title and release year. Tied sales share a rank.</p><p>Based on 16,323 dated records from 1980–2016. Worldwide includes other regions. Early years have sparse coverage. Releases near the end of the dataset had less time to accumulate sales. A gap in a console line means the file lists no releases for that platform and year.</p><p>In the regional diagram, each line connects a market to its best-selling title across platforms, including ties.</p><div class="links"><a href="https://www.nintendo.co.jp/ir/pdf/2007/070125e.pdf#page=7">Wii launch records</a><a href="https://www.nintendo.co.jp/ir/pdf/2013/130731e.pdf#page=3">Animal Crossing release history</a><a href="https://www.kaggle.com/datasets/gregorut/videogamesales">Data source</a><a href="data/vgsales.csv">Download CSV</a><a href="https://github.com/HitarthSS/what-was-everyone-playing">GitHub repository</a><a href="console-wars.html">Console Wars edition</a><a href="releases.html">Inside the 2008 sales peak</a><a href="dashboard.html">Original dashboard</a></div></details></div></footer>
+  <p><a href="console-wars.html">Open Console Wars</a></p>
 </body>
 </html>
