@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ed">
+  <title>Console Wars · Teleprompter</title>
+  <link rel="stylesheet" href="style.css?v=record">
+  <script defer src="clips.js?v=record"></script>
+  <script defer src="prompter.js?v=record"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="brand">
+      <p>Console Wars</p>
+      <h1>Teleprompter</h1>
+    </div>
+    <button type="button" id="share" class="quiet">Copy clip link</button>
+  </header>
+
+  <main class="workspace">
+    <label class="mobile-picker" for="clip-picker">Choose a clip<select id="clip-picker"></select></label>
+    <aside class="sidebar" aria-labelledby="clips-heading">
+      <div class="sidebar-heading"><h2 id="clips-heading">Clips</h2><span id="clip-total">9 clips · 1:55</span></div>
+      <div class="filters" role="group" aria-label="Filter by speaker">
+        <button type="button" data-filter="All" aria-pressed="true">All</button>
+        <button type="button" data-filter="You" aria-pressed="false">You</button>
+        <button type="button" data-filter="Teammate" aria-pressed="false">Teammate</button>
+      </div>
+      <ol id="clips" class="clip-list"></ol>
+    </aside>
+
+    <section class="reader" aria-labelledby="clip-title" data-phase="ready">
+      <header class="reader-header">
+        <div class="clip-heading">
+          <p id="clip-meta" class="clip-meta"></p>
+          <h2 id="clip-title"></h2>
+        </div>
+        <div class="reader-tools" aria-label="Reading display">
+          <button type="button" id="smaller" class="quiet" aria-label="Smaller text">A−</button>
+          <button type="button" id="larger" class="quiet" aria-label="Larger text">A+</button>
+          <button type="button" id="focus" class="quiet" aria-pressed="false">Focus</button>
+        </div>
+      </header>
+
+      <div class="stage">
+        <div class="reading-window" id="reading-window" tabindex="0" aria-label="Narration">
+          <div class="script" id="script"></div>
+        </div>
+        <div class="count-in" id="count-in" hidden aria-hidden="true"><span>Get ready</span><strong id="count-number">3</strong></div>
+      </div>
+
+      <div class="transport">
+        <div class="clock-row">
+          <div><output id="clock" aria-label="Time remaining">0:10</output><span id="clock-caption"> left</span></div>
+          <span id="run-status" role="status">Ready</span>
+        </div>
+        <progress id="progress" value="0" max="10" aria-label="Clip progress"></progress>
+        <div class="transport-buttons">
+          <div class="playback">
+            <button type="button" class="primary" id="start">Start</button>
+            <button type="button" id="record">Record take</button>
+            <button type="button" class="quiet" id="reset">Reset</button>
+          </div>
+          <div class="skip-buttons">
+            <button type="button" id="previous" aria-label="Previous clip">←</button>
+            <button type="button" id="next" aria-label="Next clip">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="reader-footer">
+        <p><kbd>Space</kbd> Start or pause <span aria-hidden="true">·</span> <kbd>←</kbd> <kbd>→</kbd> Change clip</p>
+        <a id="download" hidden>Download take</a>
+      </div>
+      <p id="message" class="message" role="status"></p>
+    </section>
+  </main>
+  <noscript>Turn on JavaScript to use the teleprompter.</noscript>
+</body>
+</html>
