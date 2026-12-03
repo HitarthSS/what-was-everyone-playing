@@ -60,7 +60,7 @@ function buildTimeline(annual) {
   const sheet = runway.querySelector('figure');
   const slider = byId('year-range');
   const svg = d3.select('#timeline-chart');
-  const sharedRun = svg.append('rect').attr('fill','#ecd8d3');
+  const sharedRun = svg.append('rect').attr('fill','var(--run-shade, #ecd8d3)');
   sharedRun.append('title').text('1996–2004 · Same leading console in North America, Europe and Japan');
   const grid = svg.append('g'), axis = svg.append('g');
   const winners = Array.from(new Set(years.map(year=>annual.get(year).winner)));

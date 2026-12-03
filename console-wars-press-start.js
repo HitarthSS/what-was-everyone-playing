@@ -54,7 +54,8 @@ function buildReleaseAtlas(annual) {
   });
   const peak = d3.greatest(releases,d=>d.total);
   const max = d3.max(releases,d=>d3.max(platforms,code=>d.platforms.get(code)?.global ?? 0));
-  const heat = d3.scaleSequentialSqrt([0,max],d3.interpolateRgb('#382741','#fca47f'));
+  const styles = getComputedStyle(document.documentElement);
+  const heat = d3.scaleSequentialSqrt([0,max],d3.interpolateRgb(styles.getPropertyValue('--tile-zero'),styles.getPropertyValue('--mint')));
   const bar = d3.scaleLinear([0,d3.max(releases,d=>d3.max(d.platforms.values(),p=>p.global))],[0,1]).nice();
   const slider = byId('atlas-range');
   const strip = document.querySelector('.atlas-scroll');

@@ -6,4 +6,12 @@ Explore which consoles and games led sales in North America, Europe, and Japan f
 
 This DSC 106 final project builds on the team's [original video game sales dashboard](https://github.com/armando2006vz/Video-Game-Sales-Final-Project).
 
-The [Press Start edition](https://hitarthss.github.io/what-was-everyone-playing/console-wars-press-start.html) also works when opened from a local checkout. After updating `data/vgsales.csv`, run `node data/bundle-local-sales.mjs` to refresh the data bundle used by local file previews.
+The [chapter-based edition](https://hitarthss.github.io/what-was-everyone-playing/console-wars-press-start.html) draws on Ashwin Kannan’s [Press Start Sales](https://ashwinkannan100.github.io/press-start-sales/) for the release atlas and market lab. It also works when opened from a local checkout. After updating `data/vgsales.csv`, run `node data/bundle-local-sales.mjs` to refresh the local data bundle.
+
+## Data and methods
+
+- The [Video Game Sales dataset](https://www.kaggle.com/datasets/gregorut/videogamesales) has 16,323 dated game-platform records from 1980 to 2016. The charts group estimated lifetime sales by release year. Early coverage is sparse, and recent releases had less time to accumulate sales.
+- The timeline follows platforms that led worldwide sales in at least one year. The regional diagram connects each market’s leading platform to the bestselling game on that platform. Line widths are fixed.
+- The 1996–2004 PlayStation comparison ranks games on the shared leading console. The 1996–2016 record and the 2012 comparison combine versions with identical titles and release years across platforms. Tied sales share a rank. Worldwide totals include markets beyond North America, Europe and Japan.
+- The audience bars use unrounded shares of the three-market total. The displayed copies per 100 are rounded together. The atlas shows the eight platforms with the most worldwide sales for 1980–2016 releases, and the yearly top four can include any platform.
+- The market lab blends genre shares calculated separately for each market. The weights represent a hypothetical scenario.
