@@ -483,10 +483,10 @@ function salesRank(games,game,sales) {
   return 1+games.filter(other=>sales(other)>sales(game)).length;
 }
 
-function yearlyBestsellers(cohort) {
+function yearlyBestsellers(cohort, market=2) {
   const world = cohort.games[0];
-  const japan = d3.greatest(cohort.games,g=>g.local[2]);
-  return japan.local[2]>0 && japan!==world?[world,japan]:[world];
+  const local = d3.greatest(cohort.games,g=>g.local[market]);
+  return local.local[market]>0 && local!==world?[world,local]:[world];
 }
 
 function buildReversal(annual) {
@@ -649,8 +649,8 @@ function buildAgreement(annual) {
 
 function buildAudienceStory(annual) {
   const run = document.querySelector('.audience-run');
-  const order = [2,1,0];
   const chart = d3.select('#audience-rows');
+  const finding = byId('audience-finding');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let rows,progress=run?0:2.5;
   function draw(position){
@@ -662,19 +662,33 @@ function buildAudienceStory(annual) {
       this.setAttribute('aria-hidden',String(draw===0));
     });
   }
-  function selectYear(value){
+  function selectYear(value,market=2){
     const year = annual.get(value);
     const all = {title:'All '+value+' releases',local:year.regions.map(r=>r.total)};
-    const games = [all,...yearlyBestsellers(year)];
+    const games = [all,...yearlyBestsellers(year,market)];
+    const order = [market,...[2,1,0].filter(i=>i!==market)];
     if(byId('audience-cohort'))byId('audience-cohort').textContent=value+' releases · Three markets';
     const reference = byId('audience-reference');
-    if(reference)reference.hidden=!all.local[2];
+    if(reference){
+      reference.hidden=!all.local[market];
+      reference.querySelector('span').textContent=markets[market].name+'’s share across all '+value+' releases';
+      d3.select('.share-legend').selectAll('span').data(order).each(function(i){
+        d3.select(this).select('i').attr('class','market-marker '+markets[i].key);
+        this.lastChild.textContent=markets[i].name;
+      });
+    }
     const groups = games.map((game,i)=>{
       const {exact,counts} = copiesPerHundred(game.local);
       const ranks = i===0 ? null : [salesRank(year.games,game,g=>g.global),
-        game.local[2]>0?salesRank(year.games,game,g=>g.local[2]):null];
+        game.local[market]>0?salesRank(year.games,game,g=>g.local[market]):null];
       return {title:game.title,exact,counts,ranks};
     });
+    if(finding){
+      const [,world,local]=groups;
+      finding.textContent=local?markets[market].name+' accounted for '+world.counts[market]+
+        ' of every 100 copies of the worldwide hit and '+local.counts[market]+' of every 100 of its local bestseller.':
+        world.ranks[1]===1?'The same game led worldwide and in '+markets[market].name+'.':'';
+    }
     rows = chart.selectAll('.audience-row').data(groups).join(enter=>{
       const row = enter.append('div').attr('class','audience-row');
       const label = row.append('div').attr('class','audience-label');
@@ -685,8 +699,8 @@ function buildAudienceStory(annual) {
     });
     const heading=rows.select('h4').text(g=>g.title);
     heading.filter(g=>g.ranks).append('small').text(g=>'#'+g.ranks[0]+' worldwide · '+
-      (g.ranks[1]===null?'No recorded sales in Japan':'#'+g.ranks[1]+' in Japan'));
-    rows.select('strong').text(g=>g.counts[2]+' in Japan');
+      (g.ranks[1]===null?'No recorded sales in ':'#'+g.ranks[1]+' in ')+markets[market].name);
+    rows.select('strong').attr('class',markets[market].key).text(g=>g.counts[market]+' in '+markets[market].name);
     rows.select('.copy-bar').attr('aria-label',g=>g.title+', out of 100 copies: '+order.map(i=>g.counts[i]+' in '+markets[i].name).join(', '));
     rows.select('.bar-fill').each(function(g){
       const segments = d3.select(this).selectAll('span').data(order).join('span')
@@ -694,7 +708,7 @@ function buildAudienceStory(annual) {
         .attr('title',i=>markets[i].name+' '+share(g.exact[i]/100));
       segments.selectAll('b').data(i=>g.exact[i]>=8?[g.counts[i]]:[]).join('b').text(n=>n);
     });
-    chart.style('--benchmark',groups[0].exact[2]+'%').classed('no-benchmark',!all.local[2]);
+    chart.style('--benchmark',groups[0].exact[market]+'%').classed('no-benchmark',!all.local[market]);
     draw(progress);
   }
   selectYear(2012);
@@ -723,19 +737,19 @@ function loadSales() {
 loadSales().then(records=>{
   const annual=summarize(records);
   byId('load-status').textContent='';
-  buildTimeline(annual);
-  const openRegional = buildRegionalStory(annual,records);
-  const showRanks = byId('scorecard-markets')?buildScorecard(annual):buildReversal(annual);
-  const showAudience = buildAudienceStory(annual);
-  const yearPicker = byId('reversal-year');
-  function compareYear(year){
-    if(!annual.has(year))return;
-    showRanks(year);
-    showAudience(year);
-  }
-  if(yearPicker){
-    yearPicker.onchange=()=>compareYear(Number(yearPicker.value));
-    d3.selectAll('[data-comparison-year]').on('click',function(){compareYear(+this.dataset.comparisonYear);});
+  const gameStory=byId('world-sales');
+  let openRegional, compareYear;
+  if(gameStory){
+    compareYear=buildGameStory(annual);
+    openRegional=year=>{
+      compareYear(year);
+      byId('rankings').scrollIntoView();
+    };
+  } else {
+    buildTimeline(annual);
+    openRegional=buildRegionalStory(annual,records);
+    buildReversal(annual);
+    buildAudienceStory(annual);
   }
   const agreement = buildAgreement(annual);
   const openAudience = buildAudience(annual,byId('game-guesses')?buildGameChallenge(annual):undefined);
@@ -748,15 +762,17 @@ loadSales().then(records=>{
       byId('finder-heading').focus({preventScroll:true});
     }
     if(id.startsWith('regional-'))openRegional(Number(id.slice(9)));
-    else if(id==='reversal' && query && yearPicker){
-      compareYear(Number(new URLSearchParams(query).get('year')));
-      target.scrollIntoView();
+    else if((id==='reversal' || id==='regions') && query && compareYear){
+      const params=new URLSearchParams(query);
+      const market=Number(params.get('market') ?? 2);
+      compareYear(Number(params.get('year')),id==='regions' && markets[market]?market:undefined);
+      (id==='reversal'?byId('rankings'):target).scrollIntoView();
     }
     else target?.scrollIntoView();
   }
   document.addEventListener('click',event=>{
     const link=event.target.closest('a');
-    if(!link || !/^#(?:regional-\d+|reversal\?|explorer\?)/.test(link.getAttribute('href') || '') ||
+    if(!link || !/^#(?:regional-\d+|reversal\?|regions\?|explorer\?)/.test(link.getAttribute('href') || '') ||
       event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
     event.preventDefault();
     if(link.hash!==location.hash)history.pushState(null,'',link.hash);
