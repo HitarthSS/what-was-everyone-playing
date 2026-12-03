@@ -50,10 +50,7 @@ h1 { font: 500 clamp(2.1rem, 4.4vw, 3.9rem)/1 Georgia, serif; letter-spacing: -.
 .sidebar-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; }
 .sidebar-heading h2 { font-size: 1rem; font-weight: 700; }
 .sidebar-heading span, .clip-duration { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.filters { display: flex; flex-wrap: wrap; gap: .3rem; margin: .7rem 0; }
-.filters button { flex: 1 1 auto; padding-inline: .5rem; }
-.filters button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.clip-list { list-style: none; padding: 0; max-height: 60vh; overflow: auto; }
+.clip-list { list-style: none; margin-top: .7rem; padding: 0; max-height: 60vh; overflow: auto; }
 .clip-list li { border-bottom: 1px solid var(--rule); }
 .clip-list button {
   display: grid;
@@ -71,7 +68,8 @@ h1 { font: 500 clamp(2.1rem, 4.4vw, 3.9rem)/1 Georgia, serif; letter-spacing: -.
 .clip-list button:focus-visible { outline-offset: -2px; }
 .clip-number { font-size: .8rem; font-weight: 750; color: var(--accent); }
 .clip-name { font-weight: 650; overflow-wrap: anywhere; }
-.clip-owner { grid-column: 2 / span 2; color: var(--muted); font-size: .73rem; }
+.clip-list button[data-full] .clip-name { grid-column: span 2; }
+.take-status { grid-column: 2 / span 2; color: var(--muted); font-size: .73rem; }
 .reader {
   min-width: 0;
   color-scheme: dark;

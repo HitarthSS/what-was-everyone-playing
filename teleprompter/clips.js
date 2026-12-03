@@ -1,152 +1,144 @@
-const clips = [
+const chapters = [
   {
     "number": "01",
     "title": "Hook",
-    "speaker": "Teammate",
+    "start": 0,
     "duration": 10,
-    "start": "0:00",
-    "end": "0:10",
     "cues": [
       {
         "at": 0,
-        "text": "Think of a game everyone you knew had. Got one? Would you have picked the same game if you’d grown up somewhere else?"
+        "text": "Think of a game everyone you knew had growing up. Would it have been the same game if you’d grown up somewhere else?"
       }
     ]
   },
   {
     "number": "02",
     "title": "Worldwide sales and your guess",
-    "speaker": "Teammate",
+    "start": 10,
     "duration": 15,
-    "start": "0:10",
-    "end": "0:25",
     "cues": [
       {
         "at": 0,
-        "text": "A worldwide chart gives you one winner. We can change the market and follow the same game’s rank. That tells publishers where a hit really caught on."
+        "text": "We group games by when they came out. A worldwide chart gives you one winner, but here you can switch markets and see if that same game still comes first."
       },
       {
         "at": 12,
-        "text": "Let’s say about half."
+        "text": "How often? I’m guessing about half."
       }
     ]
   },
   {
     "number": "03",
     "title": "One console, three bestsellers",
-    "speaker": "Teammate",
+    "start": 25,
     "duration": 12,
-    "start": "0:25",
-    "end": "0:37",
     "cues": [
       {
         "at": 0,
-        "text": "Look at nineteen ninety-eight. PlayStation leads in all three markets."
+        "text": "In nineteen ninety-eight, PlayStation led in all three markets. Follow those lines."
       },
       {
         "at": 5,
-        "text": "Follow each color through its market to the bestselling game. Same PlayStation, three different number ones."
+        "text": "Crash in North America, Colin McRae Rally in Europe, and Resident Evil in Japan. And that’s just one console."
       }
     ]
   },
   {
     "number": "04",
     "title": "Watch the ranks reverse",
-    "speaker": "You",
+    "start": 37,
     "duration": 15,
-    "start": "0:37",
-    "end": "0:52",
     "cues": [
       {
         "at": 0,
-        "text": "Follow Black Ops Two as we switch markets. Same releases, same ranking scale. It’s first worldwide, and in North America and Europe too."
+        "text": "Across all consoles, Black Ops Two topped the worldwide chart for twenty-twelve releases. The orange line stays first in North America and Europe."
       },
       {
         "at": 9,
-        "text": "Then you get to Japan. The lines cross. Black Ops is twelfth. Animal Crossing’s first."
+        "text": "Click Japan and the lines cross. Black Ops drops to twelfth. Animal Crossing’s first."
       }
     ]
   },
   {
     "number": "05",
     "title": "Where the copies sold",
-    "speaker": "Teammate",
+    "start": 52,
     "duration": 11,
-    "start": "0:52",
-    "end": "1:03",
     "cues": [
       {
         "at": 0,
-        "text": "That dashed line marks sixteen in a hundred, Japan’s share for all twenty-twelve releases. Black Ops lands at three. Animal Crossing’s at fifty."
+        "text": "That dashed line is Japan’s share for all twenty-twelve releases in these markets, sixteen percent. For Black Ops it’s three percent. For Animal Crossing, half."
       }
     ]
   },
   {
     "number": "06",
     "title": "Reveal the answer",
-    "speaker": "You",
+    "start": 63,
     "duration": 15,
-    "start": "1:03",
-    "end": "1:18",
     "cues": [
       {
         "at": 0,
-        "text": "We said about half. A filled mark means the worldwide winner came first in that market, too."
+        "text": "Was that a fluke? Each column is a release year. A mark means the worldwide bestseller also came first in that market."
       },
       {
         "at": 8,
-        "text": "That’s three full columns out of twenty-one. Every one of those worldwide winners was Pokémon."
+        "text": "Three years out of twenty-one. I guessed half. All three times they agreed, it was a Pokémon game."
       }
     ]
   },
   {
     "number": "07",
     "title": "Market Lab",
-    "speaker": "You",
+    "start": 78,
     "duration": 18,
-    "start": "1:18",
-    "end": "1:36",
     "cues": [
       {
         "at": 0,
-        "text": "Say most of your audience is in North America. Action games sold best there."
+        "text": "If I were picking a genre based on North America alone, I’d make an action game. Now watch the slider."
       },
       {
         "at": 7,
-        "text": "Slide toward Japan. The lines show where role-playing passes action."
+        "text": "As I slide right, Japan matters more in the mix. Watch role-playing close the gap."
       },
       {
         "at": 13,
-        "text": "There it is. Give Japan forty-six percent and role-playing pulls ahead."
+        "text": "There. At forty-six percent Japan, role-playing edges past action."
       }
     ]
   },
   {
     "number": "08",
     "title": "Return to a game you know",
-    "speaker": "You",
+    "start": 96,
     "duration": 10,
-    "start": "1:36",
-    "end": "1:46",
     "cues": [
       {
         "at": 0,
-        "text": "Here’s FIFA Soccer Thirteen. Across these markets, seventy-eight in a hundred copies went to Europe. For all twenty-twelve releases, it was thirty-six."
+        "text": "Try FIFA Thirteen. Of every hundred copies sold across these markets, Europe bought seventy-eight. For all twenty-twelve releases, it was thirty-six."
       }
     ]
   },
   {
     "number": "09",
     "title": "Takeaway",
-    "speaker": "Teammate",
+    "start": 106,
     "duration": 9,
-    "start": "1:46",
-    "end": "1:55",
     "cues": [
       {
         "at": 0,
-        "text": "A worldwide hit can lose locally. Putting the same releases side by side shows just how often that happens."
+        "text": "The worldwide chart picked Japan’s winner four times. If I ran a game shop in Tokyo, I’d check Japan’s chart first."
       }
     ]
   }
 ];
+
+const lastChapter = chapters.at(-1);
+const fullRun = {
+  number: 'full',
+  title: 'Full run',
+  start: 0,
+  duration: lastChapter.start + lastChapter.duration,
+  cues: chapters.flatMap(chapter => chapter.cues.map(cue => ({ ...cue, at: chapter.start + cue.at })))
+};
+const clips = [fullRun, ...chapters];

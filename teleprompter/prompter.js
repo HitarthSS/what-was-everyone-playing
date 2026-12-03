@@ -2,7 +2,6 @@
 
 const byId = id => document.getElementById(id);
 const reader = document.querySelector('.reader');
-const filterButtons = [...document.querySelectorAll('[data-filter]')];
 const start = byId('start');
 const record = byId('record');
 const readingWindow = byId('reading-window');
@@ -13,7 +12,6 @@ const takes = new Map();
 const clipButtons = new Map();
 
 let selected = clips[0];
-let filter = 'All';
 let phase = 'ready';
 let elapsed = 0;
 let startedAt;
@@ -33,8 +31,8 @@ function setMessage(message) {
   byId('message').textContent = message;
 }
 
-function visibleClips() {
-  return filter === 'All' ? clips : clips.filter(clip => clip.speaker === filter);
+function clipLabel(clip) {
+  return clip === fullRun ? clip.title : clip.number + ' · ' + clip.title;
 }
 
 function recordingLocked() {
@@ -43,8 +41,7 @@ function recordingLocked() {
 
 function renderControls() {
   const locked = recordingLocked();
-  const playable = visibleClips();
-  const index = playable.indexOf(selected);
+  const index = clips.indexOf(selected);
   const busy = phase === 'arming' || phase === 'saving';
   reader.dataset.phase = phase;
   start.textContent = { countdown: 'Cancel', running: 'Pause', paused: 'Resume' }[phase] || 'Start';
@@ -54,30 +51,24 @@ function renderControls() {
   record.disabled = busy;
   byId('reset').disabled = locked || (phase === 'ready' && elapsed === 0);
   byId('previous').disabled = locked || index === 0;
-  byId('next').disabled = locked || index === playable.length - 1;
+  byId('next').disabled = locked || index === clips.length - 1;
   clipPicker.disabled = locked;
   byId('count-in').hidden = phase !== 'countdown';
   const status = {
     ready: elapsed >= selected.duration ? 'Time’s up' : 'Ready',
     arming: 'Opening microphone',
     countdown: 'Get ready',
-    running: recorder ? 'Recording' : 'Reading',
+    running: recorder && elapsed >= selected.duration ? 'Video ended. Finish your take.' : recorder ? 'Recording' : 'Reading',
     paused: 'Paused',
     saving: 'Saving take'
   }[phase];
   byId('run-status').textContent = status;
 
-  filterButtons.forEach(button => {
-    button.disabled = locked;
-    button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
-  });
   clipButtons.forEach((button, clip) => {
     button.disabled = locked;
-    button.parentElement.hidden = !playable.includes(clip);
     if (clip === selected) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
   });
-  for (const option of clipPicker.options) option.hidden = !playable.some(clip => clip.number === option.value);
   clipPicker.value = selected.number;
 
   const take = takes.get(selected.number);
@@ -128,8 +119,8 @@ function loadClip(clip) {
   selected = clip;
   const take = takes.get(clip.number);
   setMessage(take ? 'This take is ready to download.' : '');
-  byId('clip-title').textContent = clip.number + ' · ' + clip.title;
-  byId('clip-meta').textContent = clip.speaker + ' · ' + clip.duration + ' seconds · ' + clip.start + '–' + clip.end + ' in the video';
+  byId('clip-title').textContent = clipLabel(clip);
+  byId('clip-meta').textContent = clockText(clip.start) + '–' + clockText(clip.start + clip.duration) + ' in the video';
   progress.max = clip.duration;
   paragraphs = clip.cues.map(cue => {
     const paragraph = document.createElement('p');
@@ -182,12 +173,16 @@ function schedule() {
       renderControls();
     }
   } else if (phase === 'running') {
-    elapsed = Math.min(selected.duration, (now - startedAt) / 1000);
+    const runTime = (now - startedAt) / 1000;
+    const reachedEnd = elapsed < selected.duration && runTime >= selected.duration;
+    const tailRoom = recorder && selected === fullRun ? 5 : 0;
+    elapsed = Math.min(selected.duration, runTime);
     paintTime();
-    if (elapsed >= selected.duration) {
+    if (runTime >= selected.duration + tailRoom) {
       endRun();
       return;
     }
+    if (reachedEnd) renderControls();
   } else {
     return;
   }
@@ -261,7 +256,7 @@ async function recordTake() {
         const url = URL.createObjectURL(new Blob(parts, { type }));
         const filename = currentClip.number + '.' + extension;
         takes.set(currentClip.number, { url, filename });
-        clipButtons.get(currentClip).querySelector('.clip-owner').textContent = currentClip.speaker + ' · Take ready';
+        clipButtons.get(currentClip).querySelector('.take-status').hidden = false;
         setMessage('Take ready. Download it before closing this tab.');
       } else {
         setMessage('No audio was saved. Try another take.');
@@ -286,8 +281,7 @@ async function recordTake() {
 }
 
 function moveClip(direction) {
-  const available = visibleClips();
-  const next = available[available.indexOf(selected) + direction];
+  const next = clips[clips.indexOf(selected) + direction];
   if (next && !recordingLocked()) loadClip(next);
 }
 
@@ -295,35 +289,23 @@ for (const clip of clips) {
   const item = document.createElement('li');
   const button = document.createElement('button');
   button.type = 'button';
-  for (const [className, label] of [
-    ['clip-number', clip.number], ['clip-name', clip.title],
-    ['clip-duration', clip.duration + 's'], ['clip-owner', clip.speaker]
-  ]) {
+  const labels = [['clip-name', clip.title], ['clip-duration', clockText(clip.duration)], ['take-status', 'Take ready']];
+  if (clip === fullRun) button.dataset.full = '';
+  else labels.unshift(['clip-number', clip.number]);
+  for (const [className, label] of labels) {
     const span = document.createElement('span');
     span.className = className;
     span.textContent = label;
+    span.hidden = className === 'take-status';
     button.append(span);
   }
   button.addEventListener('click', () => loadClip(clip));
   item.append(button);
   byId('clips').append(item);
-  clipPicker.add(new Option(clip.number + ' · ' + clip.title, clip.number));
+  clipPicker.add(new Option(clipLabel(clip), clip.number));
   clipButtons.set(clip, button);
 }
 clipPicker.addEventListener('change', () => loadClip(clips.find(clip => clip.number === clipPicker.value)));
-
-function selectFilter(speaker) {
-  filter = speaker;
-  const visible = visibleClips();
-  const total = visible.reduce((sum, clip) => sum + clip.duration, 0);
-  byId('clip-total').textContent = visible.length + ' clips · ' + clockText(total);
-  if (visible.includes(selected)) renderControls();
-  else loadClip(visible[0]);
-}
-
-for (const button of filterButtons) {
-  button.addEventListener('click', () => selectFilter(button.dataset.filter));
-}
 
 start.addEventListener('click', toggleStart);
 record.addEventListener('click', recordTake);
@@ -349,9 +331,9 @@ byId('focus').addEventListener('click', toggleFocus);
 byId('share').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(location.href);
-    setMessage('Link copied for clip ' + selected.number + '.');
+    setMessage('Link copied.');
   } catch {
-    setMessage('Copy the address bar to share clip ' + selected.number + '.');
+    setMessage('Copy the address bar to share this section.');
   }
 });
 
@@ -376,7 +358,6 @@ function readLink() {
     return;
   }
   const match = clips.find(clip => '#' + clip.number === location.hash) || clips[0];
-  if (!visibleClips().includes(match)) selectFilter('All');
   loadClip(match);
 }
 window.addEventListener('hashchange', readLink);

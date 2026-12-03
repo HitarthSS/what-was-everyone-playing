@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ed">
   <title>Console Wars · Teleprompter</title>
-  <link rel="stylesheet" href="style.css?v=record">
-  <script defer src="clips.js?v=record"></script>
-  <script defer src="prompter.js?v=record"></script>
+  <link rel="stylesheet" href="style.css?v=solo">
+  <script defer src="clips.js?v=solo"></script>
+  <script defer src="prompter.js?v=solo"></script>
 </head>
 <body>
   <header class="mast">
@@ -15,18 +15,13 @@
       <p>Console Wars</p>
       <h1>Teleprompter</h1>
     </div>
-    <button type="button" id="share" class="quiet">Copy clip link</button>
+    <button type="button" id="share" class="quiet">Copy link</button>
   </header>
 
   <main class="workspace">
-    <label class="mobile-picker" for="clip-picker">Choose a clip<select id="clip-picker"></select></label>
+    <label class="mobile-picker" for="clip-picker">Choose a section<select id="clip-picker"></select></label>
     <aside class="sidebar" aria-labelledby="clips-heading">
-      <div class="sidebar-heading"><h2 id="clips-heading">Clips</h2><span id="clip-total">9 clips · 1:55</span></div>
-      <div class="filters" role="group" aria-label="Filter by speaker">
-        <button type="button" data-filter="All" aria-pressed="true">All</button>
-        <button type="button" data-filter="You" aria-pressed="false">You</button>
-        <button type="button" data-filter="Teammate" aria-pressed="false">Teammate</button>
-      </div>
+      <div class="sidebar-heading"><h2 id="clips-heading">Script</h2><span>1:55</span></div>
       <ol id="clips" class="clip-list"></ol>
     </aside>
 
@@ -52,7 +47,7 @@
 
       <div class="transport">
         <div class="clock-row">
-          <div><output id="clock" aria-label="Time remaining">0:10</output><span id="clock-caption"> left</span></div>
+          <div><output id="clock" aria-label="Time remaining">1:55</output><span id="clock-caption"> left</span></div>
           <span id="run-status" role="status">Ready</span>
         </div>
         <progress id="progress" value="0" max="10" aria-label="Clip progress"></progress>
