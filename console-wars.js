@@ -595,12 +595,25 @@ function buildAudienceStory(year) {
   });
 }
 
-d3.csv('data/vgsales.csv',row=>{
+function parseSale(row) {
   const year=Number(row.Year);
   if(year<1980 || year>2016 || !Number.isInteger(year))return null;
   return {year,title:row.Name,platform:row.Platform,genre:row.Genre,global:Math.round(Number(row.Global_Sales)*100),
     local:markets.map(({field})=>Math.round(Number(row[field])*100))};
-}).then(records=>{
+}
+
+function loadSales() {
+  if(location.protocol!=='file:')return d3.csv('data/vgsales.csv',parseSale);
+  return new Promise((resolve,reject)=>{
+    const script = document.createElement('script');
+    script.src = 'data/vgsales-local.js';
+    script.onload = ()=>resolve(window.gameSalesCsv);
+    script.onerror = ()=>reject(new Error('Could not open the local sales data.'));
+    document.head.append(script);
+  }).then(csv=>d3.csvParse(csv,parseSale));
+}
+
+loadSales().then(records=>{
   const annual=summarize(records);
   byId('load-status').textContent='';
   buildTimeline(annual);
@@ -632,5 +645,10 @@ d3.csv('data/vgsales.csv',row=>{
   followAnchor();
 }).catch(error=>{
   console.error(error);
-  byId('load-status').textContent='The sales data could not load. Reload the page to try again.';
+  const status = byId('load-status');
+  status.textContent='The sales data could not load. ';
+  const link = document.createElement('a');
+  link.href='https://hitarthss.github.io/what-was-everyone-playing/'+location.pathname.split('/').pop();
+  link.textContent='Open the published visualization';
+  status.append(link,'.');
 });

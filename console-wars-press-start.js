@@ -4,8 +4,9 @@ const predictionForm = document.querySelector('#prediction');
 const predictionInput = document.querySelector('#prediction-years');
 const predictionStatus = document.querySelector('#prediction-status');
 const predictionKey = 'press-start-agreement-guess';
-let prediction = sessionStorage.getItem(predictionKey);
+let prediction = null;
 let agreementResult;
+try { prediction = sessionStorage.getItem(predictionKey); } catch {}
 
 function showPrediction() {
   if(!agreementResult || prediction===null)return;
@@ -36,7 +37,7 @@ if(prediction!==null){
 predictionForm.addEventListener('submit',event=>{
   event.preventDefault();
   prediction=predictionInput.value;
-  sessionStorage.setItem(predictionKey,prediction);
+  try { sessionStorage.setItem(predictionKey,prediction); } catch {}
   markPrediction();
   showPrediction();
 });
