@@ -95,7 +95,7 @@ function buildTimeline(annual) {
     byId('leading-game').textContent = topTitle;
     byId('leading-game').href = audienceLink(year,topTitle);
     const regionalLink = byId('region-link');
-    regionalLink.hidden = !(year>=1996 && year<=2004 || year===2012);
+    regionalLink.hidden = !byId('regional-year-range') && !(year>=1996 && year<=2004 || year===2012);
     regionalLink.href = '#regional-'+year;
     regionalLink.textContent = 'See the '+year+' regional winners';
     byId('year-caption').textContent = milestones[year] || '';
@@ -264,21 +264,22 @@ const shortTitles = {
 };
 
 function buildRegionalStory(annual,records) {
-  const dates = [...d3.range(1996,2005),2012];
+  const slider = byId('regional-year-range');
+  const dates = slider ? years : [...d3.range(1996,2005),2012];
   const byYear = d3.group(records,r=>r.year);
   const cases = dates.map(year=>{
     const cohort = annual.get(year);
-    const platforms = cohort.regions.map(r=>r.leader);
+    const platforms = cohort.regions.map(r=>r.total>0?r.leader:null);
     const onPlatform = d3.rollup(byYear.get(year),rows=>
       Array.from(d3.rollup(rows,sumSales,r=>r.title),([title,sales])=>({title,...sales})),r=>r.platform);
-    const games = platforms.map((code,i)=>d3.greatest(onPlatform.get(code),g=>g.local[i]).title);
-    const sharedConsole = new Set(platforms).size===1;
+    const games = platforms.map((code,i)=>code?d3.greatest(onPlatform.get(code),g=>g.local[i]).title:null);
+    const sharedConsole = platforms.every(code=>code && code===platforms[0]);
     const pool = sharedConsole ? onPlatform.get(platforms[0]) : cohort.games;
     const world = d3.greatest(pool,g=>g.global);
-    const ranks = markets.map((_,i)=>1+pool.filter(g=>g.local[i]>world.local[i]).length);
+    const ranks = platforms.map((code,i)=>code?salesRank(pool,world,g=>g.local[i]):null);
     return {year,platforms,games,world,ranks,sharedConsole};
   });
-  const streak = cases.filter(d=>d.sharedConsole);
+  const streak = cases.filter(d=>d.year>=1996 && d.year<=2004 && d.sharedConsole);
   buildMatchRecord(streak);
   const run = document.querySelector('.regional-run');
   const network = byId('leader-network');
@@ -288,10 +289,12 @@ function buildRegionalStory(annual,records) {
   const revealClip = svg.append('defs').append('clipPath').attr('id','game-reveal').append('rect')
     .attr('x',525).attr('y',0).attr('height',100);
   const destinations = svg.append('g').attr('clip-path','url(#game-reveal)');
-  const photos = {PS:'ps1',PS2:'ps2',X360:'x360',PS3:'ps3','3DS':'3DS'};
-  const ribbon = d3.select('.year-ribbon').selectAll('button').data(cases).join('button')
+  const photos = {2600:'atari',NES:'nes-console',GB:'gameboy',SNES:'snes',PC:'personalcomputer',
+    PS:'ps1',PS2:'ps2',Wii:'wii',DS:'ds',X360:'x360',PS3:'ps3','3DS':'3DS',PS4:'ps4'};
+  const turningPoints = {1996:'PlayStation',1998:'Three bestsellers',2001:'PlayStation 2',2004:'Nine-year run',2012:'Shared hit',
+    ...(slider?{1980:'Early records',1983:'Japan enters',1985:'One shared hit',1989:'Game Boy',2006:'Wii and DS',2016:'Three hits'}:{})};
+  const ribbon = d3.select('.year-ribbon').selectAll('button').data(cases.filter(d=>!slider || turningPoints[d.year])).join('button')
     .attr('type','button').attr('id',d=>'regional-'+d.year).attr('aria-label',d=>'View '+d.year+' releases');
-  const turningPoints = {1996:'PlayStation',1998:'Three bestsellers',2001:'PlayStation 2',2004:'Nine-year run',2012:'Shared hit'};
   ribbon.append('span').text(d=>d.year);
   ribbon.filter(d=>turningPoints[d.year]).classed('turning-point',true)
     .append('small').text(d=>turningPoints[d.year]);
@@ -302,6 +305,7 @@ function buildRegionalStory(annual,records) {
   ranks.append('dd');
   const beats = d3.selectAll('.regional-steps article');
   const remainingBeat = d3.select('#other-beat');
+  const compareLink = byId('compare-regional-year');
   const worldPick = byId('world-pick');
   const tekkenCaption = byId('tekken-caption');
   const path = d3.linkHorizontal().x(point=>point[0]).y(point=>point[1]);
@@ -332,19 +336,26 @@ function buildRegionalStory(annual,records) {
   });
 
   function grouped(values,kind) {
-    return Array.from(d3.group([0,1,2],i=>values[i]),([title,indices])=>({
+    const nodes = Array.from(d3.group(d3.range(markets.length),i=>values[i]),([title,indices])=>({
       title,kind,indices,y:d3.mean(indices,lane)
-    }));
+    })).filter(node=>node.title).sort((a,b)=>a.y-b.y);
+    if(nodes.length===2 && nodes[1].y-nodes[0].y<24){
+      const center = d3.mean(nodes,node=>node.y);
+      nodes[0].y=center-13;
+      nodes[1].y=center+13;
+    }
+    return nodes;
   }
-  const stops = [0,1];
-  for(const d of cases.slice(0,-1))stops.push(stops.at(-1)+(turningPoints[d.year] ? 1.8 : 1));
-  const rankReveal = stops[cases.findIndex(d=>d.year===1998)+1]+.7;
+  const leadIn = slider?0:1;
+  const stops = slider?[0]:[0,1];
+  for(const d of cases)stops.push(stops.at(-1)+(turningPoints[d.year] ? 1.8 : 1));
+  const rankReveal = stops[dates.indexOf(1998)+leadIn]+.7;
   let rankVisible;
   function render(position) {
     const step = d3.bisectRight(stops,position+.004)-1;
-    const data = cases[Math.max(0,step-1)];
+    const data = cases[Math.max(0,Math.min(cases.length-1,step-leadIn))];
     const {year,platforms,games} = data;
-    const revealed = step>0;
+    const revealed = step>=leadIn;
     const showRank = revealed && (year!==1998 || position+.004>=rankReveal);
     if(rankVisible!==showRank){
       rankVisible=showRank;
@@ -358,52 +369,74 @@ function buildRegionalStory(annual,records) {
     if(key!==active){
       active=key;
       byId('case-year').textContent=year;
-      const consoleCount = new Set(platforms).size;
-      const gameCount = new Set(games).size;
+      const available = platforms.filter(Boolean);
+      const consoleCount = new Set(available).size;
+      const gameCount = new Set(games.filter(Boolean)).size;
       byId('case-sentence').textContent = (consoleCount===1?'1 leading console':consoleCount+' leading consoles')+
-        (revealed?' · '+gameCount+' bestselling games':'');
+        (revealed?' · '+gameCount+' bestselling game'+(gameCount===1?'':'s'):'');
       beats.property('hidden',function(){return +this.dataset.beat!==year;});
       remainingBeat.property('hidden',Boolean(turningPoints[year]));
-      remainingBeat.select('h3').text(gameCount===2?'Two markets share a favorite':'Three markets, three different bestsellers');
-      remainingBeat.select('p').text(gameCount===2?'Two routes end at the same game. Japan’s route ends at a different one.' :
-        'The same console leads in all three markets. Follow the routes to see where the bestsellers differ.');
+      remainingBeat.select('h3').text(available.length<markets.length?'Two markets on the chart':
+        gameCount===1?'The same game leads in all three':gameCount===2?'Two markets share a favorite':'Three different bestsellers');
+      remainingBeat.select('p').text(available.length<markets.length?'No sales are recorded for Japan for this release year.':
+        consoleCount===1?consoleName(available[0])+' leads in all three markets.':'The markets have different leading consoles.');
       ribbon.attr('aria-current',d=>d.year===year?'step':null);
+      if(slider){
+        slider.value=year;
+        const milestone = ribbon.filter(d=>d.year===year).node();
+        if(milestone){
+          const strip=milestone.parentElement;
+          const left=milestone.offsetLeft;
+          if(left<strip.scrollLeft || left+milestone.offsetWidth>strip.scrollLeft+strip.clientWidth){
+            strip.scrollLeft=left-(strip.clientWidth-milestone.offsetWidth)/2;
+          }
+        }
+      }
+      if(compareLink)compareLink.href='#reversal?year='+year;
+      if(selectedMarket && !platforms[markets.indexOf(selectedMarket)])selectedMarket=null;
+      marketButtons.property('disabled',(_,i)=>!platforms[i]);
       byId('pick-scope').textContent = data.sharedConsole ? 'Worldwide #1 on '+consoleName(platforms[0]) : 'Worldwide #1 across platforms';
       byId('pick-title').textContent=data.world.title;
       byId('pick-title').href=audienceLink(year,data.world.title);
       byId('pick-title').setAttribute('aria-label','Explore the audience for '+data.world.title+' across platforms');
-      ranks.select('dd').text((_,i)=>revealed?'#'+data.ranks[i]:'—');
+      ranks.select('dd').text((_,i)=>revealed && data.ranks[i]!==null?'#'+data.ranks[i]:'—');
       ranks.classed('local-first',(_,i)=>revealed && data.ranks[i]===1);
-      ranks.select('dd').attr('aria-label',(_,i)=>revealed?'Rank '+data.ranks[i]:'Rank not yet shown');
+      ranks.select('dd').attr('aria-label',(_,i)=>!revealed?'Rank not yet shown':data.ranks[i]===null?'No recorded sales':'Rank '+data.ranks[i]);
       const platformsGrouped = grouped(platforms,'platform');
       const gamesGrouped = grouped(games,'game');
-      const nodes = [...platformsGrouped,...gamesGrouped];
+      const missing = platforms.flatMap((code,i)=>code?[]:[{title:'No recorded sales',kind:'no-sales',indices:[i],y:lane(i)}]);
+      const nodes = [...platformsGrouped,...gamesGrouped,...missing];
       layer.selectAll('.network-node').data(nodes,n=>n.kind+'-'+n.title).join(
         enter=>enter.append('div').attr('class',n=>'network-node '+n.kind).each(function(n){
           const label=d3.select(this);
-          if(n.kind==='platform')label.append('img').attr('src','images/'+photos[n.title]+'.jpg').attr('alt','');
+          if(n.kind==='platform' && photos[n.title])label.append('img')
+            .attr('src','images/'+photos[n.title]+(n.title==='NES'?'.webp':'.jpg')).attr('alt','');
           label.append('span').text(n.kind==='platform'?consoleName(n.title):shortTitles[n.title]||n.title);
         })
       ).style('top',n=>n.y+'%').attr('title',n=>n.kind==='platform'?consoleName(n.title):n.title);
       function connect(group,kind,links){
         group.selectAll('path').data(links,d=>d.market.key).join('path').attr('class',d=>kind+' '+d.market.key).attr('d',path);
       }
-      connect(origins,'origin',platforms.map((code,i)=>({
+      connect(origins,'origin',platforms.flatMap((code,i)=>code?[{
         market:markets[i],source:[185,platformsGrouped.find(n=>n.title===code).y],target:[314,lane(i)]
-      })));
-      connect(destinations,'destination',games.map((title,i)=>({
+      }]:[]));
+      connect(destinations,'destination',games.flatMap((title,i)=>title?[{
         market:markets[i],source:[525,lane(i)],target:[650,gamesGrouped.find(n=>n.title===title).y]
-      })));
+      }]:[]));
       highlightMarket();
-      network.setAttribute('aria-label',year+' releases. '+markets.map((m,i)=>m.name+': '+consoleName(platforms[i])+(revealed?', '+games[i]:'')).join('. '));
+      network.setAttribute('aria-label',year+' releases. '+markets.map((m,i)=>m.name+': '+
+        (platforms[i]?consoleName(platforms[i])+(revealed?', '+games[i]:''):'No recorded sales')).join('. '));
     }
-    const uncover = reducedMotion.matches ? Number(revealed) :
+    const uncover = slider?1:reducedMotion.matches ? Number(revealed) :
       Math.min(1,Math.max(0,(position-.25)/.62));
     revealClip.attr('width',126*uncover);
     network.style.setProperty('--reveal',uncover);
   }
-  const jump = scrollStory(run,stops.at(-1)+1.4,render);
-  ribbon.on('click',(_,d)=>jump(d.year===1998?rankReveal:stops[cases.indexOf(d)+1]));
+  const jump = scrollStory(run,stops.at(-1),render);
+  const jumpYear = year=>jump(year===1998?rankReveal+.15:stops[dates.indexOf(year)+leadIn]+.15);
+  ribbon.on('click',(_,d)=>jumpYear(d.year));
+  if(slider)slider.oninput=()=>jumpYear(Number(slider.value));
+  return year=>{if(dates.includes(year))jumpYear(year);};
 }
 
 function buildMatchRecord(streak) {
@@ -432,7 +465,14 @@ function salesRank(games,game,sales) {
   return 1+games.filter(other=>sales(other)>sales(game)).length;
 }
 
-function buildReversal(cohort) {
+function yearlyBestsellers(cohort) {
+  const world = cohort.games[0];
+  const japan = d3.greatest(cohort.games,g=>g.local[2]);
+  return japan.local[2]>0 && japan!==world?[world,japan]:[world];
+}
+
+function buildReversal(annual) {
+  const yearPicker = byId('reversal-year');
   const titles = ['Call of Duty: Black Ops II','Animal Crossing: New Leaf'];
   const names = ['Worldwide',...markets.map(m=>m.name)];
   const headlines = ['One game leads worldwide','The worldwide leader holds in North America',
@@ -442,26 +482,18 @@ function buildReversal(cohort) {
     'Black Ops II still leads, while Animal Crossing comes ninth.',
     'Animal Crossing takes #1. Black Ops II falls to #12.'];
   const measures = [g=>g.global,...markets.map((_,i)=>g=>g.local[i])];
-  const games = titles.map((title,i)=>{
-    const game = cohort.games.find(g=>g.title===title);
-    return {title,style:i===0?'ops':'crossing',ranks:measures.map(sales=>salesRank(cohort.games,game,sales))};
-  });
-  d3.select('.reversal-key').selectAll('span').data(games).join('span')
-    .attr('class',g=>g.style).text(g=>g.title);
+  if(yearPicker)d3.select(yearPicker).selectAll('option').data(years).join('option').text(year=>year);
+  const milestones = d3.selectAll('[data-comparison-year]');
   const controls = d3.select('#reversal-controls').selectAll('button').data(names).join('button')
     .attr('type','button').text(name=>name);
   const svg = d3.select('#reversal-chart');
   const grid = svg.append('g').attr('class','rank-grid');
   const guide = svg.append('line').attr('class','rank-guide');
-  const series = svg.append('g').selectAll('g').data(games).join('g').attr('class',g=>'rank-series '+g.style);
-  series.append('path');
-  const points = series.append('g').attr('class','rank-points').selectAll('g')
-    .data(g=>g.ranks.map((rank,i)=>({rank,i}))).join('g');
-  points.append('circle').attr('r',4.5);
-  points.append('text').attr('x',8).attr('dy','.34em').text(d=>'#'+d.rank);
+  const traces = svg.append('g');
+  let games,series,points,year;
   const x = d3.scaleLinear().domain([0,3]);
   const y = d3.scaleLinear().domain([1,20]);
-  const line = d3.line().x((_,i)=>x(i)).y(y);
+  const line = d3.line().defined(d=>d.rank!==null).x(d=>x(d.i)).y(d=>y(d.rank));
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let progress = 0, current = -1;
   function draw(position) {
@@ -472,32 +504,71 @@ function buildReversal(cohort) {
     guide.attr('x1',x(step)).attr('x2',x(step));
     series.select('path').attr('d',g=>{
       const end = Math.floor(reach);
-      const ranks = g.ranks.slice(0,end+1);
-      return line(ranks)+(end<3?'L'+x(reach)+','+y(d3.interpolateNumber(g.ranks[end],g.ranks[end+1])(reach-end)):'');
+      const ranks = g.ranks.slice(0,end+1).map((rank,i)=>({rank,i}));
+      if(end<3 && g.ranks[end]!==null && g.ranks[end+1]!==null){
+        ranks.push({rank:d3.interpolateNumber(g.ranks[end],g.ranks[end+1])(reach-end),i:reach});
+      }
+      return line(ranks);
     });
     points.attr('transform',d=>'translate('+x(d.i)+','+y(d.rank)+')')
       .attr('opacity',d=>d.i>step?0:d.i===step?1:.56);
     if(step===current)return;
     current=step;
-    byId('reversal-headline').textContent=headlines[step];
-    byId('reversal-caption').textContent=captions[step];
+    const [,japan] = games;
+    byId('reversal-headline').textContent=year===2012?headlines[step]:names[step]+' · '+year;
+    const describe = g=>g.title+(g.ranks[step]===null?' has no recorded sales':' is #'+g.ranks[step]);
+    byId('reversal-caption').textContent=year===2012?captions[step]:games.map(describe).join('. ')+'.'+
+      (!japan && annual.get(year).regions[2].total?' It also led Japan.':'');
     controls.attr('aria-pressed',(_,i)=>i===step);
-    svg.attr('aria-label',names[step]+', 2012. '+games.map(g=>g.title+' ranked '+g.ranks[step]).join('. '));
+    svg.attr('aria-label',names[step]+', '+year+'. '+games.map(describe).join('. '));
   }
   function layout() {
     const {width,height} = svg.node().getBoundingClientRect();
     const first = (width-3*parseFloat(getComputedStyle(byId('reversal-controls')).columnGap))/8;
     x.range([first,width-first]); y.range([16,height-18]);
-    const ticks = [1,5,10,15,20];
-    grid.selectAll('line').data(ticks).join('line').attr('x1',35).attr('x2',width-9).attr('y1',y).attr('y2',y);
+    const ticks = [1,...y.ticks(4).filter(rank=>rank>1)];
+    grid.selectAll('line').data(ticks).join('line').attr('x1',first).attr('x2',width-9).attr('y1',y).attr('y2',y);
     grid.selectAll('text').data(ticks).join('text').attr('x',0).attr('y',y).attr('dy','.34em').text(rank=>'#'+rank);
     guide.attr('y1',7).attr('y2',height-10);
     draw(progress);
   }
-  layout();
+  function selectYear(value) {
+    year=value;
+    const cohort = annual.get(year);
+    const titlesToPlot = yearPicker?yearlyBestsellers(cohort):titles.map(title=>cohort.games.find(g=>g.title===title));
+    games = titlesToPlot.map((game,i)=>({
+      title:game.title,style:i===0?'ops':'crossing',
+      ranks:measures.map(sales=>sales(game)>0?salesRank(cohort.games,game,sales):null)
+    }));
+    d3.select('.reversal-key').selectAll('span').data(games).join('span')
+      .attr('class',g=>g.style).text((g,i)=>yearPicker?(i===0?'Worldwide #1: ':'Japan #1: ')+g.title:g.title);
+    series = traces.selectAll('g.rank-series').data(games).join(enter=>{
+      const groups = enter.append('g');
+      groups.append('path');
+      groups.append('g').attr('class','rank-points');
+      return groups;
+    }).attr('class',g=>'rank-series '+g.style);
+    points = series.select('.rank-points').selectAll('g').data((g,seriesIndex)=>g.ranks
+      .flatMap((rank,i)=>rank===null?[]:[{rank,i,label:seriesIndex===0 || rank!==games[0].ranks[i]}]),d=>d.i)
+      .join(enter=>{
+        const labels=enter.append('g');
+        labels.append('circle').attr('r',4.5);
+        labels.append('text').attr('x',8).attr('dy','.34em');
+        return labels;
+      });
+    points.select('text').text(d=>d.label?'#'+d.rank:'');
+    y.domain([1,Math.max(5,d3.max(games.flatMap(g=>g.ranks)))]).nice(4);
+    y.domain([1,y.domain()[1]]);
+    if(yearPicker)yearPicker.value=year;
+    milestones.attr('aria-pressed',function(){return +this.dataset.comparisonYear===year;});
+    current=-1;
+    layout();
+  }
+  selectYear(2012);
   new ResizeObserver(layout).observe(svg.node());
   const jump = scrollStory(document.querySelector('.reversal-run'),3.55,draw);
   controls.on('click',(_,name)=>jump(names.indexOf(name)));
+  return selectYear;
 }
 
 function buildAgreement(annual) {
@@ -558,41 +629,59 @@ function buildAgreement(annual) {
   return {actual:shared.length,total:records.length};
 }
 
-function buildAudienceStory(year) {
+function buildAudienceStory(annual) {
   const run = document.querySelector('.audience-run');
-  const findGame = title=>year.games.find(g=>g.title===title);
-  const all = {title:'All 2012 releases',local:year.regions.map(r=>r.total)};
-  const games = [all,findGame('Call of Duty: Black Ops II'),findGame('Animal Crossing: New Leaf')];
   const order = [2,1,0];
-  const groups = games.map((game,i)=>{
-    const {exact,counts} = copiesPerHundred(game.local);
-    const ranks = i===0 ? null : [salesRank(year.games,game,g=>g.global),salesRank(year.games,game,g=>g.local[2])];
-    return {title:game.title,exact,counts,ranks};
-  });
-  const rows = d3.select('#audience-rows').selectAll('.audience-row').data(groups).join('div').attr('class','audience-row');
-  const labels = rows.append('div').attr('class','audience-label');
-  const heading=labels.append('h4').text(g=>g.title);
-  heading.filter(g=>g.ranks).append('small').text(g=>'#'+g.ranks[0]+' worldwide · #'+g.ranks[1]+' in Japan');
-  labels.append('strong').text(g=>g.counts[2]+' in Japan');
-  rows.append('div').attr('class','copy-bar').attr('role','img')
-    .attr('aria-label',g=>g.title+', out of 100 copies: '+order.map(i=>g.counts[i]+' in '+markets[i].name).join(', '))
-    .append('div').attr('class','bar-fill').each(function(g){
-      const segments = d3.select(this).selectAll('span').data(order).join('span')
-        .attr('class',i=>markets[i].key).style('width',i=>g.exact[i]+'%');
-      segments.append('b').text(i=>g.exact[i]>=8?g.counts[i]:'');
-      segments.attr('title',i=>markets[i].name+' '+share(g.exact[i]/100));
-    });
-  const benchmark = groups[0].exact[2];
-  byId('audience-rows').style.setProperty('--benchmark',benchmark+'%');
+  const chart = d3.select('#audience-rows');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  scrollStory(run,2.5,position=>{
+  let rows,progress=0;
+  function draw(position){
+    progress=position;
     const current = Math.min(2,Math.floor(position+.43));
     rows.each(function(_,i){
       const draw = i===0 ? 1 : reducedMotion.matches ? Number(i<=current) : Math.min(1,Math.max(0,(position-i+1-.18)/.65));
       this.style.setProperty('--visible',draw);
       this.setAttribute('aria-hidden',String(draw===0));
     });
-  });
+  }
+  function selectYear(value){
+    const year = annual.get(value);
+    const all = {title:'All '+value+' releases',local:year.regions.map(r=>r.total)};
+    const games = [all,...yearlyBestsellers(year)];
+    if(byId('audience-cohort'))byId('audience-cohort').textContent=value+' releases · Three markets';
+    const reference = byId('audience-reference');
+    if(reference)reference.hidden=!all.local[2];
+    const groups = games.map((game,i)=>{
+      const {exact,counts} = copiesPerHundred(game.local);
+      const ranks = i===0 ? null : [salesRank(year.games,game,g=>g.global),
+        game.local[2]>0?salesRank(year.games,game,g=>g.local[2]):null];
+      return {title:game.title,exact,counts,ranks};
+    });
+    rows = chart.selectAll('.audience-row').data(groups).join(enter=>{
+      const row = enter.append('div').attr('class','audience-row');
+      const label = row.append('div').attr('class','audience-label');
+      label.append('h4');
+      label.append('strong');
+      row.append('div').attr('class','copy-bar').attr('role','img').append('div').attr('class','bar-fill');
+      return row;
+    });
+    const heading=rows.select('h4').text(g=>g.title);
+    heading.filter(g=>g.ranks).append('small').text(g=>'#'+g.ranks[0]+' worldwide · '+
+      (g.ranks[1]===null?'No recorded sales in Japan':'#'+g.ranks[1]+' in Japan'));
+    rows.select('strong').text(g=>g.counts[2]+' in Japan');
+    rows.select('.copy-bar').attr('aria-label',g=>g.title+', out of 100 copies: '+order.map(i=>g.counts[i]+' in '+markets[i].name).join(', '));
+    rows.select('.bar-fill').each(function(g){
+      const segments = d3.select(this).selectAll('span').data(order).join('span')
+        .attr('class',i=>markets[i].key).style('width',i=>g.exact[i]+'%')
+        .attr('title',i=>markets[i].name+' '+share(g.exact[i]/100));
+      segments.selectAll('b').data(i=>g.exact[i]>=8?[g.counts[i]]:[]).join('b').text(n=>n);
+    });
+    chart.style('--benchmark',groups[0].exact[2]+'%').classed('no-benchmark',!all.local[2]);
+    draw(progress);
+  }
+  selectYear(2012);
+  scrollStory(run,2.5,draw);
+  return selectYear;
 }
 
 function parseSale(row) {
@@ -617,9 +706,19 @@ loadSales().then(records=>{
   const annual=summarize(records);
   byId('load-status').textContent='';
   buildTimeline(annual);
-  buildRegionalStory(annual,records);
-  buildReversal(annual.get(2012));
-  buildAudienceStory(annual.get(2012));
+  const openRegional = buildRegionalStory(annual,records);
+  const showRanks = buildReversal(annual);
+  const showAudience = buildAudienceStory(annual);
+  const yearPicker = byId('reversal-year');
+  function compareYear(year){
+    if(!annual.has(year))return;
+    showRanks(year);
+    showAudience(year);
+  }
+  if(yearPicker){
+    yearPicker.onchange=()=>compareYear(Number(yearPicker.value));
+    d3.selectAll('[data-comparison-year]').on('click',function(){compareYear(+this.dataset.comparisonYear);});
+  }
   const agreement = buildAgreement(annual);
   const openAudience = buildAudience(annual);
   document.dispatchEvent(new CustomEvent('game-sales-ready',{detail:{records,annual,agreement}}));
@@ -630,10 +729,14 @@ loadSales().then(records=>{
       openAudience(new URLSearchParams(query));
       byId('finder-heading').focus({preventScroll:true});
     }
-    if(target?.matches('.year-ribbon button'))target.click();
+    if(id.startsWith('regional-'))openRegional(Number(id.slice(9)));
+    else if(id==='reversal' && query && yearPicker){
+      compareYear(Number(new URLSearchParams(query).get('year')));
+      target.scrollIntoView();
+    }
     else target?.scrollIntoView();
   }
-  document.querySelectorAll('#region-link,#leading-game,#pick-title,#agreement-game,#match-record a,#atlas-game').forEach(link=>{
+  document.querySelectorAll('#region-link,#leading-game,#pick-title,#agreement-game,#match-record a,#atlas-game,#compare-regional-year').forEach(link=>{
     link.addEventListener('click',event=>{
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
       event.preventDefault();
