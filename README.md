@@ -6,6 +6,8 @@ Explore how a worldwide hit can find different audiences in North America, Europ
 
 This edition adapts the story and interactive charts from [Ashwin Kannan’s Press Start Motion](https://github.com/ashwinkannan100/press-start-motion/tree/3a1b1d4). Scrub release years, scroll through the two-game comparison, or select a market to highlight its matches in the 21-year agreement grid. The earlier [Console Wars edition](https://hitarthss.github.io/what-was-everyone-playing/console-wars.html) is also available.
 
+[Worldwide Bestsellers](https://hitarthss.github.io/what-was-everyone-playing/editions/worldwide-bestsellers/#history) preserves the game-focused edition with a dot plot of each release year’s worldwide #1.
+
 ## Run locally
 
 Open console-wars-press-start.html directly, or serve the checkout with a local static web server. If data/vgsales.csv changes, run node data/bundle-local-sales.mjs to refresh the file-preview bundle.

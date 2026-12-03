@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f5">
+  <title>Console Wars | Does a worldwide hit mean we all liked the same thing?</title>
+  <link rel="stylesheet" href="../../console-wars.css?v=team-byline">
+  <script defer src="../../vendor/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="story.css?v=f1da2f1">
+  <script defer src="story.js?v=f1da2f1"></script>
+  <script defer src="charts.js?v=f1da2f1"></script>
+</head>
+<body>
+  <a class="skip" href="#history">Skip to worldwide bestsellers</a>
+  <header class="mast frame" id="top">
+    <a class="mast-title" href="#top">Console Wars</a>
+    <nav aria-label="Chapters"><a href="#history">Worldwide</a><a href="#rankings">Local</a><a href="#regions">Differences</a><a href="#agreement">Reveal</a><a href="#explorer">Play</a></nav>
+  </header>
+  <main>
+    <header class="cover frame">
+      <div>
+        <p class="eyebrow chapter">Game releases · 1980–2016</p>
+        <h1>Does a worldwide hit mean we all liked the same thing?</h1>
+      </div>
+      <div class="cover-summary">
+        <p class="opening-deck">Start with the world’s bestselling games, then see what people bought in North America, Europe, and Japan.</p>
+        <p class="byline">Made by <span>Armando Vasquez</span>, <span>Hitarth Shukla</span>, and <span>Ashwin Kannan</span></p>
+      </div>
+    </header>
+
+    <section class="frame section" id="history" aria-labelledby="history-heading">
+      <p id="load-status" role="status">Loading game sales…</p>
+      <figure class="world-chart">
+        <figcaption class="figure-heading">
+          <div><p class="eyebrow chapter">01 · Worldwide bestsellers</p><h2 id="history-heading">Which game led worldwide?</h2></div>
+          <span class="units">Estimated lifetime sales · millions of copies</span>
+        </figcaption>
+        <div class="world-layout">
+          <div class="world-timeline">
+            <p class="units">Sales of the #1 game from each release year</p>
+            <svg id="world-sales" role="img" aria-label="Estimated worldwide sales of the bestselling game from each release year, 1980 to 2016"></svg>
+            <div class="scrubber"><span>1980</span><label class="sr" for="year-range">Release year</label><input type="range" id="year-range" min="1980" max="2016" value="2006"><span>2016</span></div>
+            <div class="milestones" aria-label="Key release years"><button type="button" data-world-year="1985">1985 · Super Mario Bros.</button><button type="button" data-world-year="2006">2006 · Wii Sports</button><button type="button" data-world-year="2012">2012 · Black Ops II</button></div>
+          </div>
+          <div class="world-ranking">
+            <h3>Top games from <output id="year-value" for="year-range">2006</output></h3>
+            <ol id="world-game-bars" aria-label="Top five games by worldwide sales"></ol>
+            <a id="world-regional" href="#rankings">Compare the local rankings ↓</a>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="frame section prediction-checkpoint" aria-labelledby="prediction-heading">
+      <div><h2 id="prediction-heading">Make a prediction before we split the totals</h2><p class="section-deck">You’ll see how close you were after checking the regional winners.</p></div>
+        <form class="intro-prediction" id="prediction">
+          <label for="prediction-years">Of the 21 release years from 1996 to 2016, how often was the worldwide bestseller also #1 in North America, Europe, and Japan?</label>
+          <div class="prediction-entry">
+            <input id="prediction-years" name="years" type="number" inputmode="numeric" min="0" max="21" step="1" required>
+            <span aria-hidden="true">of 21</span>
+            <button type="submit">Save guess</button>
+            <p id="prediction-status" role="status"></p>
+          </div>
+        </form>
+    </section>
+
+    <section class="reversal-section" id="rankings" aria-labelledby="reversal-heading">
+      <div class="frame" id="reversal">
+      <header class="section-head"><p class="eyebrow chapter">02 · Local bestsellers</p><h2 id="reversal-heading">Does the worldwide #1 stay on top?</h2><p class="section-deck">Read across to find the worldwide hit’s rank and the game that led each market.</p></header>
+        <div class="scorecard">
+          <div class="comparison-years">
+            <label for="reversal-year">Release year</label><select id="reversal-year"></select>
+            <div class="comparison-milestones" aria-label="Key release years"><button type="button" data-comparison-year="1985">1985 · Shared winner</button><button type="button" data-comparison-year="2003">2003 · Biggest rank drop in Japan</button><button type="button" data-comparison-year="2006">2006 · Biggest worldwide hit</button><button type="button" data-comparison-year="2012">2012 · Two different hits</button><button type="button" data-comparison-year="2016">2016 · Three local winners</button></div>
+          </div>
+          <div class="world-winner">
+            <div><p class="eyebrow">Worldwide #1</p><h3><a id="scorecard-game" href="#explorer"></a></h3><p id="scorecard-units"></p></div>
+            <div class="scorecard-result"><strong id="scorecard-count"></strong><p id="scorecard-context"></p></div>
+          </div>
+          <div id="scorecard-markets" class="scorecard-markets"></div>
+        </div>
+        <a class="story-link" href="#regions">Compare where these games sold ↓</a>
+      </div>
+    </section>
+
+    <section class="frame section" id="regions" aria-labelledby="audience-heading">
+      <header class="section-head"><p class="eyebrow chapter">03 · Where the hits sold</p><h2 id="audience-heading">Where did these games find their audience?</h2></header>
+      <figure class="audience-sheet">
+        <figcaption class="audience-heading">
+          <div><p class="eyebrow" id="audience-cohort"></p><h3>Out of every 100 copies sold</h3></div>
+          <label for="audience-market">Local bestseller from <select id="audience-market"></select></label>
+        </figcaption>
+        <div class="share-legend"><span><i class="market-marker jp" aria-hidden="true"></i>Japan</span><span><i class="market-marker eu" aria-hidden="true"></i>Europe</span><span><i class="market-marker na" aria-hidden="true"></i>North America</span></div>
+        <div id="audience-rows"></div>
+        <p class="reference-key" id="audience-reference"><i aria-hidden="true"></i><span></span></p>
+        <p class="audience-finding" id="audience-finding" aria-live="polite"></p>
+      </figure>
+      <details id="lab">
+        <summary>Which game wins if we change the market mix?</summary>
+        <figure class="lab-stage">
+          <figcaption><p class="section-deck">Build a hypothetical audience from two markets and see which game comes first.</p></figcaption>
+          <div class="lab-controls">
+            <label>Market A<select id="lab-a"></select></label><label>Market B<select id="lab-b"></select></label>
+          </div>
+          <div class="lab-slider">
+            <label class="sr" for="lab-weight">Weight given to Market B</label>
+            <output id="lab-a-weight" for="lab-weight"></output><output id="lab-b-weight" for="lab-weight"></output>
+            <input type="range" id="lab-weight" min="0" max="100" value="0">
+          </div>
+          <div class="lab-caption"><div><p class="eyebrow" id="lab-cohort"></p><h3 id="lab-result" aria-live="polite"></h3></div><button type="button" id="lab-switch" hidden></button></div>
+          <ol class="lab-ranks" aria-label="Top games by share in this hypothetical mix"></ol>
+        </figure>
+      </details>
+      <a class="next-chapter" href="#agreement">Was this unusual? Check 21 release years ↓</a>
+    </section>
+
+    <section class="agreement" id="agreement" aria-labelledby="agreement-heading">
+      <div class="frame">
+        <header class="section-head"><p class="eyebrow chapter">04 · Reveal the answer</p><h2 id="agreement-heading">How often did the world agree?</h2><p class="section-deck">1996–2016 releases. A filled mark means the worldwide bestselling game also led that market.</p></header>
+        <div class="agreement-layout">
+          <div>
+            <figure class="agreement-figure" aria-labelledby="agreement-heading">
+              <div id="agreement-grid"></div>
+              <figcaption>Outlined years mark agreement in all three markets. Select a year to see the actual ranks.</figcaption>
+            </figure>
+            <div class="agreement-detail" aria-live="polite">
+              <p class="eyebrow" id="agreement-year"></p>
+              <h3><a href="#explorer" id="agreement-game"></a></h3>
+              <dl id="agreement-ranks" aria-label="Ranks in each market"></dl>
+            </div>
+          </div>
+          <div class="agreement-result">
+            <h3>Years when the worldwide #1 won all three markets</h3>
+            <div id="prediction-reveal" class="prediction-reveal" hidden>
+              <div class="prediction-row guess"><span>Your guess</span><strong id="prediction-guess-value"></strong><div class="prediction-tiles" id="prediction-guess-tiles" aria-hidden="true"></div></div>
+              <div class="prediction-row actual"><span>Actual result</span><strong id="prediction-actual-value"></strong><div class="prediction-tiles" id="prediction-actual-tiles" aria-hidden="true"></div></div>
+              <p id="prediction-difference"></p>
+            </div>
+            <p id="agreement-score" class="agreement-score"><strong id="agreement-count"></strong><span id="agreement-total"></span></p>
+            <p id="agreement-summary"></p>
+            <dl id="agreement-market-totals" aria-label="Years the worldwide bestseller finished first by market"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="frame exploration" id="explorer" aria-labelledby="finder-heading">
+      <p class="eyebrow chapter">05 · Play with a game you know</p>
+      <h2 id="finder-heading" tabindex="-1">Where was your game biggest?</h2>
+      <p class="finder-intro">Pick a game and guess where it sold the most copies.</p>
+      <div class="audience-layout">
+        <div class="lookup">
+          <label for="find-title">Search by game title</label>
+          <div class="search-field">
+            <input id="find-title" type="search" placeholder="e.g. Mario Kart" autocomplete="off" aria-controls="search-results">
+            <div id="search-results" hidden></div>
+          </div>
+          <div class="examples" role="group" aria-label="Choose a game"><p>Try one of these</p></div>
+        </div>
+        <div class="game-challenge">
+          <div class="challenge-header"><p class="eyebrow" id="challenge-round"></p><p id="challenge-score">0 correct / 0 guesses</p></div>
+          <h3 id="game-name" tabindex="-1"></h3>
+          <p id="game-clue"></p>
+          <div id="game-guesses" role="group" aria-label="Where did this game sell the most copies?"></div>
+          <div class="challenge-actions"><button type="button" id="check-game" disabled>Check guess</button><button type="button" id="reveal-game">Show sales</button><button type="button" id="next-game">Deal another game</button></div>
+          <p id="game-feedback" role="status" tabindex="-1"></p>
+          <div id="game-result" hidden>
+            <div id="game-sales-tiles" class="game-sales-tiles" aria-hidden="true"></div>
+            <p class="game-units">Out of 100 copies sold across these three markets</p>
+            <dl id="game-market-results"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="frame conclusion" id="takeaway" aria-labelledby="takeaway-heading">
+      <header class="section-head"><h2 id="takeaway-heading">A worldwide bestseller can hide a local favorite</h2><p class="section-deck">Even the biggest hit can reach very different audiences. Local sales show which games caught on in each market.</p></header>
+      <ul class="takeaway-findings">
+        <li><a href="#agreement">3 of 21 release years</a><p>From 1996 to 2016, the worldwide bestseller also led all three markets just three times.</p></li>
+        <li><a href="#agreement">17 in Europe, 4 in Japan</a><p>Of those same 21 release years, the worldwide bestseller came first in Europe 17 times and in Japan 4 times.</p></li>
+        <li><a href="#explorer">Try a game you know</a><p>See where it sold the most and how it ranked against other releases from the same year.</p></li>
+      </ul>
+    </section>
+
+  </main>
+  <noscript>Enable JavaScript to explore the charts.</noscript>
+</body>
+</html>
