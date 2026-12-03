@@ -97,6 +97,7 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 .conclusion { padding-top:clamp(2.3rem,6vw,5rem); }
 .takeaway-findings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:0; padding:0; list-style:none; }
 .takeaway-findings li { border-top:2px solid var(--red); padding:.7rem .8rem .9rem 0; }
+.takeaway-findings span { display:block; margin-bottom:.38rem; color:var(--sub); font-size:.82rem; font-weight:650; }
 .takeaway-findings a { color:var(--red); font:650 clamp(1.55rem,2.8vw,2.5rem)/1 var(--sans); letter-spacing:-.025em; text-decoration-thickness:1px; }
 .takeaway-findings p { margin-top:.55rem; max-width:34ch; color:var(--sub); font-size:.92rem; }
 #atlas { margin:clamp(2rem,5vw,4rem) auto; }
@@ -130,13 +131,32 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 .atlas-profile { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1fr); gap:.7rem clamp(1rem,5vw,4rem); padding-top:.9rem; border-top:1px solid #64746b; }
 .atlas-total { font-family:var(--serif); letter-spacing:-.035em; }
 .atlas-total strong { color:var(--peach); font:normal clamp(2.15rem,4vw,3.7rem)/1.08 var(--serif); }
-#atlas-note,#atlas-game { font-size:.85rem; }
-#atlas-game { display:inline-block; margin-top:.35rem; color:var(--mint); }
+#atlas-note,#atlas-game,#atlas-regional { font-size:.85rem; }
+#atlas-game,#atlas-regional { display:block; width:fit-content; margin-top:.35rem; color:var(--mint); }
 .atlas-profile h4 { margin-bottom:.35rem; font:600 .78rem var(--mono); }
 .atlas-bar { display:grid; grid-template-columns:minmax(6.9rem,1fr) minmax(0,1.45fr) 4.1rem; align-items:center; gap:.42rem; padding:.18rem 0; font-size:.79rem; }
 .atlas-bar-track { height:.55rem; background:var(--tile-zero); }
 .atlas-bar-track i { display:block; height:100%; background:var(--mint); }
 .atlas-bar strong { text-align:right; font:.74rem var(--mono); }
+
+#genres { margin-bottom:clamp(2rem,5vw,4rem); }
+.genre-plot { border:1px solid var(--rule); padding:clamp(.85rem,2.4vw,2rem); background:var(--panel); }
+.genre-plot figcaption { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.75rem 1.4rem; }
+.genre-plot figcaption p { font-weight:600; }
+.genre-plot label { color:var(--sub); font-size:.86rem; }
+.genre-plot select { min-height:44px; margin-left:.35rem; padding:.35rem .45rem; background:var(--paper); border:1px solid var(--gray); }
+.genre-rows { --genre-name:7.2rem; --genre-value:3.2rem; --genre-gap:.7rem; margin-top:.95rem; }
+.genre-axis { position:relative; height:1.45rem; margin-inline:calc(var(--genre-name) + var(--genre-gap)) calc(var(--genre-value) + var(--genre-gap)); color:var(--sub); font-size:.77rem; }
+.genre-axis span { position:absolute; transform:translateX(-50%); }
+.genre-row { border-top:1px solid var(--rule); padding:.65rem 0; }
+.genre-row h4 { margin-bottom:.28rem; font-size:.9rem; }
+.genre-pair { display:grid; gap:.3rem; }
+.genre-measure { display:grid; grid-template-columns:var(--genre-name) minmax(0,1fr) var(--genre-value); gap:var(--genre-gap); align-items:center; font-size:.84rem; }
+.genre-measure strong { text-align:right; }
+.genre-track { height:.63rem; background:var(--track-bg); }
+.genre-track i { display:block; height:100%; background:var(--gray); transition:width .2s ease; }
+.genre-rpg .genre-track i { background:var(--red); }
+.genre-rpg strong { color:var(--red); }
 
 .lab-stage { --lab-row:2.35rem; --lab-name:8rem; --lab-num:3.65rem; --lab-gap:.8rem; background:var(--panel); }
 .lab-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
@@ -161,7 +181,7 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
 .lab-leader .lab-genre-name { font-weight:700; }
 .lab-leader .lab-track i { background:var(--red); }
 .lab-outside { opacity:0; }
-@media(prefers-reduced-motion:reduce) { .lab-genre,.lab-track i { transition:none; } }
+@media(prefers-reduced-motion:reduce) { .lab-genre,.lab-track i,.genre-track i { transition:none; } }
 @media(max-height:670px) {
   .cover { padding-block:.55rem; }
   .cover h1 { max-width:20ch; }
@@ -190,6 +210,9 @@ h3 { font-size:clamp(1.2rem,2vw,1.75rem); }
   .lab-controls select { padding-inline:.2rem; font-size:.76rem; }
   .lab-slider { font-size:.73rem; }
   .lab-genre-name { font-size:.8rem; }
+  .genre-rows { --genre-name:5.4rem; --genre-value:2.65rem; --genre-gap:.55rem; }
+  .genre-measure { font-size:.79rem; }
+  .genre-axis span:nth-child(even) { display:none; }
   .regional-sheet .regional-milestones { position:relative; grid-template-columns:repeat(11, minmax(2.5rem,1fr)); gap:.15rem; overflow-x:auto; }
   .regional-milestones button { font-size:.72rem; }
   .regional-milestones button:focus-visible { outline-offset:-2px; }

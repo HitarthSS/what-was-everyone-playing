@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f5">
-  <title>Console Wars | Does everyone play the same thing?</title>
+  <title>Console Wars | Does a worldwide hit win everywhere?</title>
   <link rel="stylesheet" href="console-wars.css?v=worldwide-hit">
   <script defer src="vendor/d3.v7.min.js"></script>
-  <link rel="stylesheet" href="console-wars-press-start.css?v=all-years">
-  <script defer src="console-wars-press-start.js?v=editorial"></script>
-  <script defer src="console-wars.js?v=all-years"></script>
+  <link rel="stylesheet" href="console-wars-press-start.css?v=local-success">
+  <script defer src="console-wars-press-start.js?v=local-success"></script>
+  <script defer src="console-wars.js?v=local-success"></script>
 </head>
 <body>
   <a class="skip" href="#prediction">Skip to the prediction</a>
@@ -22,7 +22,7 @@
       <div class="cover-text">
         <div class="cover-heading">
           <p class="eyebrow chapter">01 · Make a prediction</p>
-          <h1>Does a worldwide hit mean we all liked the same thing?</h1>
+          <h1>Does a worldwide hit win everywhere?</h1>
         </div>
         <form class="intro-prediction" id="prediction">
           <label for="prediction-years">From 1996 to 2016, in how many years was the worldwide bestseller also #1 in North America, Europe, and Japan?</label>
@@ -43,7 +43,7 @@
       <p id="load-status" role="status">Loading game sales…</p>
       <div class="history-scroll">
         <figure class="history-sheet">
-          <figcaption class="figure-heading"><div><p class="eyebrow chapter">02 · Explore game history</p><h2 id="history-heading">When the same console led</h2></div><span class="units">Lifetime sales by release year · millions</span></figcaption>
+          <figcaption class="figure-heading"><div><p class="eyebrow chapter">02 · The worldwide view</p><h2 id="history-heading">Which consoles led worldwide?</h2></div><span class="units">Lifetime sales by release year · millions</span></figcaption>
           <div class="history-layout">
             <div class="history-plot"><div class="period-key"><i aria-hidden="true"></i>1996–2004 · Shared console leader in all three markets</div><svg id="timeline-chart" role="img" aria-label="Worldwide game sales by console and release year"></svg></div>
             <aside class="year-file" aria-label="Selected year">
@@ -60,7 +60,7 @@
     </section>
 
     <section class="frame section" id="atlas" aria-labelledby="atlas-heading">
-      <header class="section-head"><h3 id="atlas-heading">What was on the shelf in your year?</h3><p class="section-deck">Even in the biggest release year, sales were spread across several consoles. Pick another year and see if that changes.</p></header>
+      <header class="section-head"><h3 id="atlas-heading">Look inside a release year</h3><p class="section-deck">Worldwide totals show which consoles sold the most games. The regional leaders can be different.</p></header>
       <figure class="atlas-stage">
         <div class="atlas-header">
           <figcaption><h3>Game sales by console and release year</h3><p>Eight consoles with the most worldwide sales in the dataset</p></figcaption>
@@ -81,6 +81,7 @@
             <p class="atlas-total"><strong id="atlas-total"></strong> copies</p>
             <p id="atlas-note"></p>
             <a id="atlas-game" href="#explorer"></a>
+            <a id="atlas-regional" href="#rankings"></a>
           </div>
           <div>
             <h4>Top four consoles by game sales</h4>
@@ -91,7 +92,7 @@
     </section>
 
     <section class="frame section" id="rankings" aria-labelledby="ranking-heading">
-      <header class="section-head"><p class="eyebrow chapter">03 · Discover regional differences</p><h2 id="ranking-heading">Did the same console have the same hit?</h2><p class="section-deck">Scroll through 1980–2016 and follow each market from its leading console to its bestselling game on that console.</p></header>
+      <header class="section-head"><p class="eyebrow chapter">03 · Discover regional differences</p><h2 id="ranking-heading">Did the same consoles and games lead locally?</h2><p class="section-deck">Scroll through 1980–2016 and follow each market from its leading console to its bestselling game on that console.</p></header>
       <div class="story-run regional-run">
         <figure class="story-sheet regional-sheet">
           <figcaption class="case-heading">
@@ -146,7 +147,7 @@
 
     <section class="reversal-section" id="reversal" aria-labelledby="reversal-heading">
       <div class="frame">
-        <header class="section-head"><p class="eyebrow">Across all consoles · 1980–2016</p><h3 id="reversal-heading">Does the worldwide #1 stay on top?</h3><p class="section-deck">Choose a year to compare the worldwide bestseller with Japan’s. Scroll or select a market to follow their ranks.</p></header>
+        <header class="section-head"><p class="eyebrow">Across all consoles · 1980–2016</p><h3 id="reversal-heading">Does the worldwide #1 stay on top?</h3><p class="section-deck">Follow the worldwide and Japanese bestsellers through the regional rankings for any year.</p></header>
         <div class="story-run reversal-run">
           <figure class="story-sheet reversal-sheet">
             <figcaption class="reversal-summary">
@@ -167,7 +168,7 @@
     </section>
 
     <section class="frame section" id="regions" aria-labelledby="audience-heading">
-      <header class="section-head"><h3 id="audience-heading">Where did those games sell?</h3><p class="section-deck">Compare the same hits with all releases from their year.</p></header>
+      <header class="section-head"><h3 id="audience-heading">Where did those hits find their audiences?</h3><p class="section-deck">Compare where each game sold with where all games from that year sold.</p></header>
       <div class="story-run audience-run">
         <figure class="story-sheet audience-sheet">
           <figcaption><span class="eyebrow" id="audience-cohort">2012 releases · Three markets</span><h3>Out of every 100 copies sold</h3></figcaption>
@@ -178,9 +179,20 @@
       </div>
     </section>
 
+    <section class="frame section" id="genres" aria-labelledby="genre-heading">
+      <header class="section-head"><h3 id="genre-heading">Does the split go beyond individual games?</h3><p class="section-deck">Compare two genres’ share of sales worldwide and in each market.</p></header>
+      <figure class="genre-plot">
+        <figcaption>
+          <p id="genre-finding" role="status"></p>
+          <label for="genre-era">Release years <select id="genre-era"><option value="all">1980–2016</option><option value="1996">1996–2004</option><option value="2005">2005–2009</option><option value="2010">2010–2016</option></select></label>
+        </figcaption>
+        <div class="genre-rows"></div>
+      </figure>
+    </section>
+
     <section class="agreement" id="agreement" aria-labelledby="agreement-heading">
       <div class="frame">
-        <header class="section-head"><p class="eyebrow chapter">04 · Reveal the answer</p><h2 id="agreement-heading">How often did the world agree?</h2><p class="section-deck">Across all consoles, 1996–2016. A filled mark means the worldwide bestseller also led that market.</p></header>
+        <header class="section-head"><p class="eyebrow chapter">04 · Reveal the answer</p><h2 id="agreement-heading">How often did all three markets agree?</h2><p class="section-deck">Across all consoles, 1996–2016. A filled mark means the worldwide bestseller also led that market.</p></header>
         <div class="agreement-layout">
           <div>
             <figure class="agreement-figure" aria-labelledby="agreement-heading">
@@ -209,11 +221,11 @@
     </section>
 
     <section class="frame conclusion" id="takeaway" aria-labelledby="takeaway-heading">
-      <header class="section-head"><p class="eyebrow">What the charts showed</p><h2 id="takeaway-heading">The biggest game worldwide rarely led all three markets.</h2></header>
+      <header class="section-head"><h2 id="takeaway-heading">Worldwide success tells only part of the story</h2></header>
       <ul class="takeaway-findings">
-        <li><a href="#rankings">9 years</a><p>All three markets shared a console leader from 1996 to 2004, and its biggest games often differed by market.</p></li>
-        <li><a href="#reversal">#1 to #12</a><p>That’s how far <i>Black Ops II</i> fell from the 2012 worldwide chart to Japan, where <i>Animal Crossing</i> topped the chart.</p></li>
-        <li><a href="#agreement">3 of 21 years</a><p>Only three worldwide bestsellers led all three markets. Every one was a Pokémon release.</p></li>
+        <li><span>Consoles</span><a href="#regional-2006">Wii and DS</a><p>In 2006, Wii games sold most in North America and Europe. DS games led in Japan.</p></li>
+        <li><span>Game sales</span><a href="#agreement">3 of 21 years</a><p>The same worldwide bestseller topped all three markets just three times from 1996 to 2016. All three were Pokémon releases.</p></li>
+        <li><span>Genres</span><a href="#genres">27.3% vs. 10.5%</a><p>Role-playing’s share of game sales in Japan and worldwide, for 1980–2016 releases.</p></li>
       </ul>
     </section>
 
@@ -238,7 +250,7 @@
       </div>
     </section>
     <section class="frame section" id="lab" aria-labelledby="lab-heading">
-      <header class="section-head"><p class="eyebrow">Market lab</p><h3 id="lab-heading">What changes when you choose the audience?</h3><p class="section-deck">Go from one game to a whole genre. Give two markets different weights and see which kind of game comes out on top.</p></header>
+      <header class="section-head"><p class="eyebrow">Market lab</p><h3 id="lab-heading">What changes when you give a market more weight?</h3><p class="section-deck">Try a hypothetical blend of two markets and see when the leading genre changes.</p></header>
       <figure class="lab-stage">
         <div class="lab-controls">
           <label>Release years<select id="lab-era"><option value="all">1980–2016</option><option value="1996">1996–2004</option><option value="2005">2005–2009</option><option value="2010">2010–2016</option></select></label>

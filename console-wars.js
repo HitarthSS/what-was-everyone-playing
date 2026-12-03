@@ -736,7 +736,7 @@ loadSales().then(records=>{
     }
     else target?.scrollIntoView();
   }
-  document.querySelectorAll('#region-link,#leading-game,#pick-title,#agreement-game,#match-record a,#atlas-game,#compare-regional-year').forEach(link=>{
+  document.querySelectorAll('#region-link,#leading-game,#pick-title,#agreement-game,#match-record a,#atlas-game,#atlas-regional,#compare-regional-year').forEach(link=>{
     link.addEventListener('click',event=>{
       if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
       event.preventDefault();

@@ -4,6 +4,7 @@ const predictionForm = document.querySelector('#prediction');
 const predictionInput = document.querySelector('#prediction-years');
 const predictionStatus = document.querySelector('#prediction-status');
 const predictionKey = 'press-start-agreement-guess';
+const genreEras = new Map([['all',[1980,2016]],['1996',[1996,2004]],['2005',[2005,2009]],['2010',[2010,2016]]]);
 let prediction = null;
 let agreementResult;
 try { prediction = sessionStorage.getItem(predictionKey); } catch {}
@@ -90,6 +91,9 @@ function buildReleaseAtlas(annual) {
     const link = byId('atlas-game');
     link.textContent=d.topTitle+' · leading console’s biggest game';
     link.href=audienceLink(year,d.topTitle);
+    const regional = byId('atlas-regional');
+    regional.href='#regional-'+year;
+    regional.textContent='Compare '+year+' across markets';
     const rows = bars.selectAll('.atlas-bar').data(top).join(enter=>{
       const row = enter.append('div').attr('class','atlas-bar');
       row.append('span').attr('class','atlas-bar-name');
@@ -118,15 +122,49 @@ function buildReleaseAtlas(annual) {
   select(peak.year);
 }
 
-function buildMarketLab(records) {
-  const eras = new Map([['all',[1980,2016]],['1996',[1996,2004]],['2005',[2005,2009]],['2010',[2010,2016]]]);
-  const genres = d3.sort(new Set(records.map(d=>d.genre)));
-  const shares = new Map(Array.from(eras,([id,[start,end]])=>{
+function buildGenreStory(records) {
+  const split = sales=>[sales.global,...sales.local];
+  const shares = new Map(Array.from(genreEras,([id,[start,end]])=>{
     const included = records.filter(d=>d.year>=start && d.year<=end);
-    const totals = sumSales(included).local;
-    const byGenre = d3.rollup(included,rows=>sumSales(rows).local,d=>d.genre);
-    return [id,genres.map(genre=>({genre,shares:totals.map((total,i)=>(byGenre.get(genre)?.[i] ?? 0)/total)}))];
+    const totals = split(sumSales(included));
+    const byGenre = d3.rollup(included,rows=>split(sumSales(rows)),d=>d.genre);
+    return [id,Array.from(byGenre,([genre,sales])=>({genre,shares:sales.map((units,i)=>units/totals[i])}))];
   }));
+  const picker=byId('genre-era');
+  const format=d3.format('.1%');
+  const columns=[{name:'Worldwide',key:'world'},...markets];
+  const chart=d3.select('.genre-rows');
+  const selected=['Action','Role-Playing'];
+  const rows=chart.selectAll('.genre-row').data(columns).join('div').attr('class',d=>'genre-row '+d.key);
+  rows.append('h4').text(d=>d.name);
+  const marks=rows.append('div').attr('class','genre-pair').selectAll('.genre-measure').data((_,market)=>
+    selected.map(genre=>({genre,market}))).join('div').attr('class','genre-measure');
+  marks.append('span').text(d=>d.genre==='Role-Playing'?'Role-playing':d.genre);
+  marks.append('span').attr('class','genre-track').attr('aria-hidden','true').append('i');
+  marks.append('strong');
+  const maximum=d3.max(Array.from(shares.values()).flat().filter(d=>selected.includes(d.genre)),d=>d3.max(d.shares));
+  const scale=d3.scaleLinear([0,maximum],[0,1]).nice(4);
+  const axis=chart.insert('div',':first-child').attr('class','genre-axis').attr('aria-hidden','true');
+  axis.selectAll('span').data(scale.ticks(4)).join('span')
+    .text(share).style('left',d=>100*scale(d)+'%');
+  function draw(){
+    const values=new Map(shares.get(picker.value).map(d=>[d.genre,d.shares]));
+    const rolePlaying=values.get('Role-Playing');
+    const value=d=>values.get(d.genre)[d.market];
+    marks.select('strong').text(d=>format(value(d)));
+    marks.select('i').style('width',d=>100*scale(value(d))+'%');
+    marks.classed('genre-rpg',d=>d.genre==='Role-Playing');
+    byId('genre-finding').textContent='Role-playing accounted for '+format(rolePlaying[3])+' of sales in Japan and '+format(rolePlaying[0])+' worldwide.';
+  }
+  picker.addEventListener('change',draw);
+  draw();
+  return shares;
+}
+
+function buildMarketLab(genreShares) {
+  const shares=new Map(Array.from(genreShares,([id,values])=>
+    [id,values.map(d=>({genre:d.genre,shares:d.shares.slice(1)}))]));
+  const genres = d3.sort(shares.get('all').map(d=>d.genre));
   const era = byId('lab-era'), a = byId('lab-a'), b = byId('lab-b'), slider = byId('lab-weight');
   const jump = byId('lab-switch');
   const axis = d3.scaleLinear([0,d3.max(Array.from(shares.values()).flat(),d=>d3.max(d.shares))],[0,1]).nice(4);
@@ -191,5 +229,5 @@ document.addEventListener('game-sales-ready',event=>{
   agreementResult=event.detail.agreement;
   showPrediction();
   buildReleaseAtlas(event.detail.annual);
-  buildMarketLab(event.detail.records);
+  buildMarketLab(buildGenreStory(event.detail.records));
 },{once:true});
