@@ -24,8 +24,10 @@
     panel.html(`
       <div class="lc-settings">
         <label>Genre<select id="lc-genre"></select></label>
-        <label>Release years<select id="lc-genre-era"></select></label>
-        <label>Platform<select id="lc-genre-platform"></select></label>
+        <details class="disclosure compact"><summary>Filter by era or platform</summary><div class="lc-filter-row">
+          <label>Release years<select id="lc-genre-era"></select></label>
+          <label>Platform<select id="lc-genre-platform"></select></label>
+        </div></details>
       </div>
       <figure>
         <figcaption class="lc-chart-title">A genre’s share of each market</figcaption>
@@ -183,26 +185,25 @@
   function weightStudy(rows, markets) {
     const panel = d3.select('#weight-study').classed('lc-study', true);
     panel.html(`
-      <div class="lc-settings">
-        <label>Rank by<select id="lc-rank-scope"><option value="genre">Genre</option><option value="title">Game and release year</option><option value="platform">Platform software</option></select></label>
-        <label>Release years<select id="lc-lab-era"></select></label>
-      </div>
       <div class="lc-presets" role="group" aria-label="Market weight presets"></div>
-      <div class="lc-mixer-spread">
-        <div class="lc-mixer">
-          <h3>Your market mix</h3>
-          <p class="lc-plot-note">Move one market’s weight. The other two split what’s left in the same proportions.</p>
-          <div class="lc-faders"></div>
-          <button class="lc-cross" type="button">Find the first lead change →</button>
-          <p class="lc-plot-note lc-cross-note"></p>
-        </div>
         <figure class="lc-weight-results">
           <figcaption class="lc-chart-title"></figcaption>
           <div class="lc-weight-key"><span>Bar · Your mix</span><span><i></i> Recorded share</span></div>
           <ol class="lc-ranked" aria-label="Top six by share of weighted sales"></ol>
           <p class="lc-weight-finding" aria-live="polite"></p>
         </figure>
-      </div>
+      <details class="disclosure lc-mixer">
+        <summary>Adjust the weights or rank games and platforms</summary>
+        <div class="lc-settings">
+          <label>Rank by<select id="lc-rank-scope"><option value="genre">Genre</option><option value="title">Game and release year</option><option value="platform">Platform software</option></select></label>
+          <label>Release years<select id="lc-lab-era"></select></label>
+        </div>
+        <div class="lc-emphasis lc-presets" role="group" aria-label="Emphasize a single market"></div>
+        <p class="lc-plot-note">Move one market’s weight. The other two split what’s left in the same proportions.</p>
+        <div class="lc-faders"></div>
+        <button class="lc-cross" type="button">Find the first lead change →</button>
+        <p class="lc-plot-note lc-cross-note"></p>
+      </details>
       <p class="lc-plot-note lc-footnote">Each item’s share within each market stays fixed. The weights set how much that market counts. Other territories are excluded. Games combine versions with the same name and release year. Platform totals count copies of games.</p>`);
     const scope = panel.select('#lc-rank-scope');
     const era = panel.select('#lc-lab-era');
@@ -254,8 +255,13 @@
         'The recorded leader stays first even at 100% Japan.' :
         'This experiment increases Japan’s weight from the recorded mix in one-point steps.');
       panel.select('.lc-chart-title').text('Top six ' + ({ genre:'genres', title:'games', platform:'platforms' })[field] + ' by combined share');
-      panel.select('.lc-presets').selectAll('button').data(presets).join('button').attr('type', 'button').text(d => d.name)
-        .on('click', (_, d) => { activePreset = presets.indexOf(d); weights = d.weights; render(); });
+      const drawPresets = (selector, choices) => {
+        panel.select(selector).selectAll('button').data(choices).join('button').attr('type', 'button')
+          .attr('data-preset', d => presets.indexOf(d)).text(d => d.name)
+          .on('click', (_, d) => { activePreset = presets.indexOf(d); weights = d.weights; render(); });
+      };
+      drawPresets('.lc-study > .lc-presets', presets.slice(0, 2));
+      drawPresets('.lc-emphasis', presets.slice(2));
       if (activePreset >= 0) weights = presets[activePreset].weights;
       else if (activePreset === -2) { activePreset = 0; weights = actual; }
       render();
@@ -266,7 +272,7 @@
       render();
     });
     function render() {
-      panel.selectAll('.lc-presets button').attr('aria-pressed', (_, i) => i === activePreset);
+      panel.selectAll('.lc-presets button').attr('aria-pressed', d => presets.indexOf(d) === activePreset);
       faders.select('output').text((_, i) => fmt(weights[i]));
       faders.select('input').property('value', (_, i) => +(weights[i] * 100).toFixed(1))
         .attr('aria-valuetext', (_, i) => fmt(weights[i]));

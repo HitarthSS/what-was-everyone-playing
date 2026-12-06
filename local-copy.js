@@ -103,6 +103,7 @@ function mountRankings(annual) {
   const select = id('rank-year');
   const pair = id('pair');
   const depth = id('top-n');
+  const details = id('ranking-details');
   range(select, years.map(year => [year, year]), 2012);
   let market = 4;
   const tabs = [...regions, 'Worldwide'].map((region, i) => button(id('rank-tabs'), region, () => {
@@ -122,18 +123,20 @@ function mountRankings(annual) {
     const year = +select.value;
     const [a, b] = pair.value.split(',').map(Number);
     const n = +depth.value;
+    id('overlap-label').textContent = 'Share of titles on both top-' + n + ' lists';
+    id('rank-summary').textContent = 'Explore the ' + year + ' rankings';
+    id('volume-year').textContent = year + ' releases.';
     const data = years.map(y => overlaps(y, a, b, n));
     const match = data[year - 1980];
     chart('rank-trend', data, {
       color: 'var(--red)', label: item => percent(item.value), selected: year, sharedEra: true,
       description: 'Share of distinct titles on both top lists, by release year',
-      onYear: value => { select.value = value; render(); }
+      onYear: value => openYear(value)
     });
     const local = match.shared.slice(0, 4).map(game => game.title).join(', ');
     id('overlap-note').textContent = (match.value === null
       ? year + ': At least one market has no titles with positive sales.'
-      : year + ': ' + match.shared.length + ' of ' + match.union + ' distinct titles appeared on both lists.' + (local ? ' Shared titles include ' + local + '.' : '')) +
-      ' The chart divides the number on both lists by the number on either list. Ties at the cutoff are included.';
+      : year + ': ' + match.shared.length + ' of ' + match.union + ' distinct titles appeared on both lists.' + (local ? ' Shared titles include ' + local + '.' : ''));
     const periods = [[1996, 2004], [2005, 2016]];
     document.querySelectorAll('#period-summary output').forEach((output, i) => {
       const [first, last] = periods[i];
@@ -143,9 +146,9 @@ function mountRankings(annual) {
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === market));
     const {orders, ranks, v} = annual.get(year);
     const global = orders[4][0];
-    const alternative = orders[2][0];
+    const featured = [global, orders[a][0], orders[b][0]].filter(Boolean);
     const ordered = orders[market];
-    const keep = [...new Set([...ordered.slice(0, 4), global, alternative].filter(Boolean))];
+    const keep = [...new Set([...ordered.slice(0, 4), ...featured])];
     keep.sort((a, b) => b.v[market] - a.v[market] || d3.ascending(a.title, b.title));
     id('rank-name').textContent = year + ' / ' + [...regions, 'Worldwide'][market];
     const max = global.v[4];
@@ -160,7 +163,7 @@ function mountRankings(annual) {
       row.append('strong');
       return row;
     }).order();
-    bars.classed('featured', game => game === global || game === alternative);
+    bars.classed('featured', game => featured.includes(game));
     bars.select('.rank-pos').text(game => ranks[market].has(game.title) ? '#' + ranks[market].get(game.title) : '—');
     bars.select('.rank-title span').text(game => game.title);
     const marks = bars.select('.rank-title i').interrupt().style('background', colors[market]);
@@ -175,7 +178,7 @@ function mountRankings(annual) {
       });
     });
     const localRank = ranks[market].get(global.title);
-    id('rank-note').textContent = market === 4 ? 'Try another market and follow ' + global.title + '.'
+    id('rank-note').textContent = market === 4 ? 'Switch markets to follow ' + global.title + ', the worldwide #1.'
       : localRank ? global.title + ' leads worldwide and ranks #' + localRank + ' on this chart.'
       : global.title + ' leads worldwide. This market records zero copies for that title.';
     const total = d3.sum(v.slice(0, 4));
@@ -186,109 +189,56 @@ function mountRankings(annual) {
     d3.select('#volume-key').selectAll('span').data(regions).join('span').style('--region', (_, i) => colors[i])
       .text((region, i) => region + ' ' + precise(v[i] / total));
   }
-  [select, pair, depth].forEach(control => control.addEventListener('change', render));
+  function openYear(year) {
+    select.value = year;
+    details.open = true;
+    render();
+  }
+  select.addEventListener('change', () => openYear(+select.value));
+  [pair, depth].forEach(control => control.addEventListener('change', render));
   new ResizeObserver(render).observe(id('rank-trend'));
   render();
+  return year => {
+    market = 4;
+    openYear(year);
+    details.querySelector('summary').focus();
+  };
 }
 
-function mountAgreement(annual) {
+function mountAgreement(annual, inspectYear) {
   const data = years.filter(year => year >= 1996).map(year => {
     const {orders, ranks} = annual.get(year);
-    const game = orders[4][0];
-    const winners = orders[4].filter(candidate => ranks[4].get(candidate.title) === 1);
-    const items = winners.map(candidate => ({
-      game: candidate, matches: markets.map((_, i) => ranks[i].get(candidate.title) === 1)
-    }));
-    const best = d3.greatest(items, item => d3.sum(item.matches.map(Number)));
-    return {year, orders, ranks, game: best?.game || game, count: d3.sum(best.matches.map(Number))};
+    const leaders = orders[4].filter(game => ranks[4].get(game.title) === 1);
+    const count = d3.max(leaders, game => ranks.slice(0, 3).filter(rank => rank.get(game.title) === 1).length);
+    return {year, count};
   });
   const correct = data.filter(item => item.count === 3).length;
-  function detail(item) {
-    id('year-record').querySelectorAll('button').forEach(tab => tab.setAttribute('aria-pressed', +tab.dataset.year === item.year));
-    const target = id('record-detail');
-    const h = document.createElement('h3');
-    h.textContent = item.year + ' / ' + item.game.title;
-    const list = document.createElement('dl');
-    markets.forEach((region, i) => {
-      const dt = document.createElement('dt');
-      dt.textContent = region;
-      const dd = document.createElement('dd');
-      dd.textContent = item.orders[i].filter(game => item.ranks[i].get(game.title) === 1).map(game => game.title).join(' / ');
-      list.append(dt, dd);
-    });
-    target.replaceChildren(h, list);
-  }
   const guess = id('guess');
+  const reveal = id('unseal');
+  const result = id('record-result');
   guess.addEventListener('input', () => { id('guess-num').textContent = guess.value; });
-  id('unseal').addEventListener('click', () => {
-    id('result-text').textContent = correct + ' of 21';
-    const summary = document.createElement('small');
-    summary.textContent = +guess.value === correct ? 'You guessed it. All three were Pokémon releases.'
-      : 'You picked ' + guess.value + '. All three were Pokémon releases.';
-    id('result-text').append(summary);
-    id('record-result').hidden = false;
-    id('record-result').scrollIntoView({block: 'nearest'});
+  reveal.addEventListener('click', () => {
+    const score = document.createElement('strong');
+    score.textContent = correct + ' of 21';
+    const context = +guess.value === correct ? ' You guessed it.' : ' You guessed ' + guess.value + '.';
+    result.hidden = false;
+    id('result-text').replaceChildren(score, context + ' All three were Pokémon releases.');
+    reveal.setAttribute('aria-expanded', 'true');
   });
-  id('guess-again').addEventListener('click', () => { id('record-result').hidden = true; guess.focus(); });
-  data.forEach(item => {
-    const tab = button(id('year-record'), '', () => detail(item));
-    tab.dataset.year = item.year;
-    tab.setAttribute('aria-label', item.year + ', ' + item.count + ' of three markets matched');
+  id('guess-again').addEventListener('click', () => {
+    result.hidden = true;
+    reveal.setAttribute('aria-expanded', 'false');
+    guess.focus();
+  });
+  data.forEach(({year, count}) => {
+    const tab = button(id('year-record'), '', () => inspectYear(year));
+    tab.dataset.year = year;
+    tab.setAttribute('aria-label', year + ', ' + count + ' of three markets matched. Explore this year.');
     const marks = document.createElement('span');
-    marks.textContent = '●'.repeat(item.count) + '○'.repeat(3 - item.count);
-    tab.append(marks, String(item.year));
+    marks.setAttribute('aria-hidden', 'true');
+    marks.textContent = '●'.repeat(count) + '○'.repeat(3 - count);
+    tab.append(marks, String(year));
   });
-  detail(data.find(item => item.count === 3));
-}
-
-function mountCatalog(annual, all, explore) {
-  const genre = id('catalog-genre');
-  const tier = id('catalog-tier');
-  const year = id('catalog-year');
-  const categories = [...new Set(all.map(game => game.genre))].sort(d3.ascending);
-  range(genre, [['all', 'All genres'], ...categories.map(value => [value, value])], 'all');
-  range(year, years.map(value => [value, value]), 2012);
-  const boundaries = [1/3, .45, .55, .65, .75, .85, .95, 1.001];
-  let filterBin = 6;
-  function render() {
-    const include = game => game.total > 0 && (genre.value === 'all' || genre.value === game.genre)
-      && (tier.value === 'all' || (tier.value === 'big' ? game.v[4] >= 100 : game.v[4] < 100));
-    const groups = new Map(years.map(value => [value, annual.get(value).games.filter(include)]));
-    const selected = +year.value;
-    chart('concentration-trend', years.map(value => {
-      const set = groups.get(value);
-      return {year: value, value: set.length ? set.filter(game => game.largest >= .75).length / set.length : null};
-    }), {
-      color: 'var(--jp)', label: item => percent(item.value), selected,
-      description: 'Share of titles with at least 75 percent of copies sold in one market',
-      onYear: value => { year.value = value; render(); }
-    });
-    const cohort = groups.get(selected);
-    const bins = boundaries.slice(0, -1).map((lo, i) => ({
-      lo, hi: boundaries[i + 1], games: cohort.filter(game => game.largest >= lo && game.largest < boundaries[i + 1])
-    }));
-    const ceiling = d3.max(bins, bin => bin.games.length) || 1;
-    id('histogram').replaceChildren();
-    bins.forEach((bin, i) => {
-      const tag = button(id('histogram'), '', () => { filterBin = i; render(); id('histogram').children[i].focus(); });
-      tag.setAttribute('aria-pressed', filterBin === i);
-      tag.style.setProperty('--height', bin.games.length / ceiling * 100 + '%');
-      const label = percent(bin.lo) + '–' + percent(bin.hi);
-      tag.innerHTML = '<span>' + bin.games.length + '</span><i></i><small>' + label + '</small>';
-      tag.setAttribute('aria-label', label + ' share in the title’s biggest market, ' + bin.games.length + ' titles');
-    });
-    const topMarket = d3.max(annual.get(selected).v.slice(0, 3)) / d3.sum(annual.get(selected).v.slice(0, 3));
-    const bin = bins[filterBin];
-    id('catalog-note').textContent = cohort.length
-      ? selected + ': ' + cohort.length + ' titles with recorded sales in these three markets. The largest market accounts for ' + percent(topMarket) + ' of all recorded copies in the cohort year. The selected band contains ' + bin.games.length + ' titles.'
-      : 'No titles with positive regional sales match those filters in ' + selected + '.';
-    const target = id('bin-games');
-    target.replaceChildren();
-    bin.games.sort((a, b) => b.v[4] - a.v[4]).slice(0, 4).forEach(game => button(target, game.title, () => explore(game.title, game.year)));
-  }
-  [genre, tier, year].forEach(control => control.addEventListener('change', render));
-  new ResizeObserver(render).observe(id('concentration-trend'));
-  render();
 }
 
 function mountLibrary(annual, all) {
@@ -413,12 +363,14 @@ async function start() {
   }));
   const {annual, all} = prepare(rows);
   const explore = mountLibrary(annual, all);
-  mountRankings(annual);
-  mountCatalog(annual, all, explore);
-  mountAgreement(annual);
+  const inspectYear = mountRankings(annual);
+  mountAgreement(annual, inspectYear);
   const LC = {rows, markets, explore};
   window.mountConsole(LC);
   window.mountLab(LC);
+  function followLabLink() { if (location.hash === '#lab') id('lab').open = true; }
+  window.addEventListener('hashchange', followLabLink);
+  followLabLink();
 }
 start().catch(error => {
   console.error(error);

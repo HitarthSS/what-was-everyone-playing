@@ -20,8 +20,8 @@
 .lc-history-control output { font-family: var(--mono); }
 .lc-local-leaders { font-size: .86rem; margin-top: .6rem }
 .lc-console-bridge { max-width: 49ch; font: clamp(1.25rem,2vw,2rem)/1.35 var(--serif); padding-block: clamp(2rem,6vw,5rem) }
-.lc-spread { position: relative; display:grid; grid-template-columns: minmax(12rem,.65fr) minmax(0,1.55fr); align-items:start; gap:clamp(1rem,4vw,6rem) }
-.lc-story-step { min-height: 65vh; display:flex; flex-direction:column; justify-content:center; padding-bottom: 2rem }
+.lc-spread { position: relative; display:grid; grid-template-columns: minmax(12rem,.58fr) minmax(0,1.62fr); align-items:start; gap:clamp(1rem,4vw,6rem) }
+.lc-story-step { min-height: 54svh; display:flex; flex-direction:column; justify-content:center; padding-bottom: 2rem }
 .lc-story-step h3 { font-size:clamp(1.7rem,3.35vw,3.7rem); text-wrap:balance }
 .lc-story-step p:last-child { max-width:34ch; margin-top:1em; line-height:1.55 }
 .lc-step-year { font: 650 .82rem var(--mono); color:var(--red); margin:0 0 1rem; border-top:1px solid var(--ink); padding-top:.6rem }
@@ -54,6 +54,8 @@
 .lc-wire-detail { border-block:1px solid var(--rule); padding:.65rem 0; display:grid; gap:.12rem; font-size:.85rem }
 .lc-wire-detail strong { font:650 clamp(1.18rem,2vw,1.8rem)/1.2 var(--serif) }
 .lc-wiring .lc-legend { margin-top:.6rem; color:var(--muted) }
+.lc-nine-summary { margin: 1.4rem 0; font: 550 clamp(1.15rem, 2.1vw, 1.8rem)/1.36 var(--serif) }
+.lc-console-record { margin-bottom: 2rem }
 .lc-nine { display:grid; grid-template-columns:.67fr 1.33fr; align-items:start; gap:1.5rem 4vw; padding-block:clamp(2rem,5vw,5rem); border-top:1px solid var(--ink) }
 .lc-nine header h3 { font-size:clamp(1.8rem,3.55vw,3.8rem); margin:.45rem 0 }
 .lc-nine table { border-collapse:collapse; width:100%; text-align:center; font:600 clamp(.69rem,1.1vw,.93rem)/1.42 var(--mono) }
@@ -84,7 +86,7 @@
  .lc-spread { display:flex; flex-direction:column; gap:0 }
  .lc-wiring { order:0;width:100%;top:0;z-index:2;padding:.7rem .65rem; }
  .lc-story-steps { order:1; width:100% }
- .lc-story-step { min-height:75svh; padding:.9rem .4rem; justify-content:end }
+ .lc-story-step { min-height:61svh; padding:.9rem .4rem; justify-content:end }
  .lc-story-step p:last-child { max-width:100%; margin:.5rem 0 0 }
  .lc-step-year { margin:0 0 .4rem }
  .lc-wiring figcaption h3 { font-size:1.75rem }

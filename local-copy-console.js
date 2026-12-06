@@ -33,7 +33,6 @@ window.mountConsole = function mountConsole(LC) {
   const rounds = [
     [1996, 'One disc travels west', 'Crash Bandicoot led PlayStation sales in North America and Europe. PaRappa the Rapper led in Japan, where the worldwide winner, Crash, ranked fourth.'],
     [1998, 'A winner in the sum', 'Follow the three paths. Each ends at a different game. Tekken 3 sold the most worldwide on PlayStation and finished second or third in each market here.'],
-    [2001, 'The machine changes', 'PlayStation 2 overtook the older system for the 2001 releases in all three markets. Europe’s bestseller was a driving game. Japan’s was a role-playing game.'],
     [2003, 'First here, fiftieth there', 'Need for Speed Underground led PS2 sales in both North America and Europe. Among the same PS2 releases in Japan, forty-nine titles sold more copies.']
   ];
   root.html(`
@@ -43,7 +42,7 @@ window.mountConsole = function mountConsole(LC) {
       <div class="lc-history-key"><span>Shared platform leader</span><span>Different platform leaders</span><span>Incomplete coverage</span></div>
       <div class="lc-history-control"><label>Inspect a release year <input type="range" min="1980" max="2016" value="1998"></label><output></output></div><p class="lc-local-leaders"></p>
     </figure>
-    <p class="lc-console-bridge">Between 1996 and 2004, the platform leading worldwide led each of the three markets as well. Count only games released on that platform and a different picture comes into focus.</p>
+    <p class="lc-console-bridge">Now look along the shelves. The wires lead to the bestselling game in each market.</p>
     <div class="lc-spread">
       <div class="lc-story-steps"></div>
       <figure class="lc-wiring">
@@ -59,8 +58,11 @@ window.mountConsole = function mountConsole(LC) {
         <p class="lc-legend">Follow a wire to the local #1. Select a market for copies and rank.</p>
       </figure>
     </div>
+    <p class="lc-nine-summary"></p>
+    <details class="disclosure lc-console-record">
+    <summary>Compare all nine years</summary>
     <div class="lc-nine">
-      <header><span class="lc-stamp">The full nine-year record</span><h3>Did the local picks line up?</h3><p class="lc-nine-summary"></p></header>
+      <header><h3>Where did the local #1 match?</h3></header>
       <div><div class="lc-nine-matrix"></div>
       <p class="lc-nine-detail" aria-live="polite"></p></div>
     </div>
@@ -68,7 +70,7 @@ window.mountConsole = function mountConsole(LC) {
       <header><h3>What about the rest of the shelf?</h3><label>Compare <select aria-label="Number of top titles to compare"><option value="5">Top 5 titles</option><option value="10" selected>Top 10 titles</option><option value="20">Top 20 titles</option></select></label></header>
       <p>For each pair of markets, divide the number of titles on both lists by the number on either list. A 100% overlap means identical lists. Select a cell to see the games they shared.</p>
       <p class="lc-overlap-comparison"></p><div class="lc-overlap-grid"></div><p class="lc-overlap-detail" aria-live="polite"></p>
-    </section>`);
+    </section></details>`);
 
   const history = root.select('.lc-history-svg');
   const historyRange = root.select('.lc-history input');

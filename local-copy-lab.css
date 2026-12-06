@@ -3,7 +3,7 @@
 .lc-settings { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; padding: 1rem 0 1.2rem; border-block: 1px solid var(--rule) }
 .lc-settings label { display: grid; gap: .25rem; color: var(--muted); font: 650 .75rem var(--mono); letter-spacing: .015em }
 .lc-settings select { min-width: 11rem; min-height: 2.75rem; font: 500 .97rem var(--sans); color: var(--ink) }
-.lc-chart-title, .lc-mixer h3 { font: 600 clamp(1.65rem, 3.1vw, 3.25rem)/1.08 var(--serif); letter-spacing: -.045em; margin: 0 0 .7rem }
+.lc-chart-title { font: 600 clamp(1.65rem, 3.1vw, 3.25rem)/1.08 var(--serif); letter-spacing: -.045em; margin: 0 0 .7rem }
 .lc-plot-note, .lc-weight-key { color: var(--muted); font: .91rem/1.5 var(--sans) }
 .lc-study > figure { padding-top: clamp(1.45rem, 3vw, 3rem) }
 .lc-trajectory { margin-top: 1.4rem }
@@ -38,9 +38,7 @@
 .lc-heat-wrap .lc-plot-note { margin-top: .8rem }
 .lc-presets { display: flex; flex-wrap: wrap; gap: .38rem; margin: 1rem 0 2rem }
 .lc-presets button { font-size: .87rem; min-height: 2.65rem }
-.lc-mixer-spread { display: grid; grid-template-columns: minmax(220px,.65fr) minmax(0,1.35fr); gap: clamp(1.5rem, 5vw, 5.5rem); align-items: start }
-.lc-mixer { border-top: 3px solid var(--ink); padding-top: 1rem }
-.lc-mixer h3 { font-size: clamp(1.4rem, 2.4vw, 2.4rem) }
+.lc-mixer { margin-top: 1.15rem }
 .lc-fader { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .15rem .55rem; padding: .55rem 0; border-bottom: 1px solid var(--rule) }
 .lc-faders { margin-top: .7rem }
 .lc-fader label { color: var(--region); font-weight: 650 }
@@ -69,7 +67,6 @@
   .lc-settings { gap: .7rem }
   .lc-settings label { flex: 1 1 9rem }
   .lc-settings select { min-width: 0; width: 100% }
-  .lc-mixer-spread { grid-template-columns: 1fr }
   .lc-cross, .lc-cross-note { display: inline-block }
   .lc-cross-note { margin-left: .4rem }
 }
@@ -83,3 +80,6 @@
   .lc-heat button { padding-inline: .1rem; min-height: 2.35rem }
 }
 @media (prefers-reduced-motion: reduce) { .lc-rank-ink { transition: none } }
+
+.lc-filter-row { display: flex; flex-wrap: wrap; gap: .6rem 1rem }
+.lc-faders { max-width: 38rem }
