@@ -186,7 +186,7 @@ svg text { font:12px var(--mono); fill:var(--sub); }
 .scope-note dd { margin:.2rem 0 0; font:normal clamp(1rem,2vw,1.55rem)/1.05 var(--serif); }
 .story-takeaway { margin:0 auto clamp(2.8rem,6vw,5.5rem); max-width:31ch; padding-top:clamp(1.8rem,5vw,4rem); text-align:center; text-wrap:balance; font:normal clamp(1.7rem,3.8vw,3.5rem)/1.08 var(--serif); letter-spacing:-.048em; }
 .prediction { background:#f0ddd9; padding-block:clamp(2.1rem,5vw,4.2rem); border-block:1px solid #dbc6c6; }
-.prediction-layout { display:grid; grid-template-columns:1fr 1fr; gap:clamp(1rem,5vw,5rem); align-items:end; }
+.prediction-layout { display:grid; grid-template-columns:1fr 1fr; gap:clamp(1rem,5vw,5rem); align-items: center; }
 .prediction h2 { max-width:19ch; margin-top:.55rem; }
 .prediction-layout > div > p { max-width:44ch; }
 #guess-options,.reversal-controls { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.9rem; }
@@ -451,3 +451,427 @@ footer p { max-width:83ch; margin:.7rem 0; font-size:.85rem; color:var(--sub); }
   .reversal-summary { min-height:0; }
 
 }
+
+
+.gaming-intro {
+  min-height: calc(100vh - 57px);
+  background: var(--night);
+  color: var(--night-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.intro-label {
+  font: .8rem var(--mono);
+  letter-spacing: .12em;
+  color: var(--night-sub);
+}
+
+.retro-tv {
+  width: min(850px, 100%);
+  background: #45443f;
+  border: 4px solid #302f2c;
+  border-radius: 24px;
+  padding: clamp(12px, 3vw, 30px);
+  box-shadow: 8px 8px 0 #130e16;
+}
+
+.tv-screen {
+  position: relative;
+  min-height: clamp(280px, 48vh, 440px);
+  background: #080e09;
+  border: 10px solid #252622;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 1.5rem;
+  color: var(--mint);
+  box-shadow: inset 0 0 30px #000;
+}
+
+#screen-off {
+  font-family: var(--mono);
+  color: #80977c;
+}
+
+#screen-off p {
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  letter-spacing: .2em;
+}
+
+#screen-off span {
+  font-size: .75rem;
+}
+
+.screen-on {
+  font-family: var(--mono);
+}
+
+.game-eyebrow {
+  font-size: .85rem;
+  letter-spacing: .15em;
+}
+
+.screen-on h1 {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: clamp(2rem, 6vw, 5rem);
+  letter-spacing: -.04em;
+  max-width: none;
+  margin: 1rem 0;
+  color: var(--mint);
+}
+
+.game-question {
+  max-width: 40ch;
+  margin: 1rem auto;
+  font-size: clamp(.9rem, 2vw, 1.25rem);
+  line-height: 1.5;
+}
+
+#start-button {
+  border: 1px solid var(--mint);
+  padding: .7rem 1.5rem;
+  margin-top: 1rem;
+  font-family: var(--mono);
+  color: var(--mint);
+  transition: background .25s ease;
+}
+
+#start-button:hover {
+  background: var(--mint);
+  color: var(--night);
+}
+
+.tv-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+  color: #dedbd2;
+}
+
+.power-status {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font: .75rem var(--mono);
+}
+
+.power-light {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #b84a4a;
+  border-radius: 50%;
+  box-shadow: 0 0 6px #b84a4a;
+}
+
+.power-light.active {
+  background: var(--mint);
+  box-shadow: 0 0 8px var(--mint);
+}
+
+.tv-speaker {
+  display: flex;
+  gap: 5px;
+}
+
+.tv-speaker span {
+  width: 4px;
+  height: 25px;
+  background: #252622;
+  border-radius: 2px;
+}
+
+#power-button {
+  width: 48px;
+  height: 48px;
+  border: 2px solid #252622;
+  border-radius: 50%;
+  background: #353632;
+  color: #dedbd2;
+  font-size: 1.5rem;
+  box-shadow: 2px 2px 0 #252622;
+}
+
+#power-button:hover {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+
+.intro-instruction {
+  font: .85rem var(--mono);
+  color: var(--night-sub);
+}
+
+.intro-byline {
+  font-size: .8rem;
+  color: var(--night-sub);
+}
+
+.intro-skip {
+  font: .8rem var(--mono);
+  color: var(--night-sub);
+}
+
+.intro-skip:hover {
+  color: var(--mint);
+}
+
+.screen-on {
+  opacity: 0;
+  transform: scale(.95);
+  transition: opacity .5s ease, transform .5s ease;
+}
+
+.screen-on.active {
+  opacity: 1;
+  transform: none;
+}
+
+.tv-screen.active {
+  background: #102018;
+}
+
+.tv-screen {
+  transition: background .5s ease;
+}
+
+.screen-on h1 {
+  text-shadow: 0 0 12px var(--mint);
+}
+
+/* Level introductions */
+
+.level-heading {
+  padding-top: clamp(2rem, 5vw, 4rem);
+}
+
+.level-heading .eyebrow {
+  color: var(--red);
+}
+
+/* Discovery transitions */
+
+.level-discovery {
+  text-align: center;
+  padding-block: clamp(3rem, 7vw, 6rem);
+  border-top: 1px solid var(--rule);
+}
+
+.level-discovery .eyebrow {
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+
+.level-discovery h2 {
+  max-width: 22ch;
+  margin: 0 auto;
+}
+
+.level-discovery .section-deck {
+  margin: 1.5rem auto;
+}
+
+.level-discovery h3 {
+  max-width: 32ch;
+  margin: 2rem auto 0;
+  color: var(--red);
+}
+
+#leading-console-image {
+  width: 100%;
+  max-width: 180px;
+  height: 110px;
+  object-fit: contain;
+  margin-bottom: .75rem;
+}
+
+.game-ending {
+  background: var(--night);
+  color: var(--night-ink);
+  text-align: center;
+  padding: clamp(4rem, 10vw, 8rem) 0;
+  margin-top: 4rem;
+}
+
+.game-ending .eyebrow {
+  color: var(--mint);
+  margin-bottom: 1rem;
+}
+
+.game-ending h2 {
+  font-family: var(--mono);
+  color: var(--mint);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  text-shadow: 0 0 12px var(--mint);
+}
+
+.game-ending h3 {
+  margin: 1.5rem 0;
+}
+
+.game-ending p {
+  max-width: 55ch;
+  margin: 1rem auto;
+  line-height: 1.6;
+}
+
+.replay-button {
+  display: inline-block;
+  border: 2px solid var(--mint);
+  color: var(--mint);
+  font-family: var(--mono);
+  padding: .8rem 1.5rem;
+  margin-top: 2rem;
+  text-decoration: none;
+}
+
+.replay-button:hover {
+  background: var(--mint);
+  color: var(--night);
+}
+
+#history .section-head .eyebrow,
+#rankings .section-head .eyebrow,
+#explorer .section-head .eyebrow,
+#lab .section-head .eyebrow {
+  color: var(--red);
+}
+
+#agreement .section-head .eyebrow {
+  color: var(--red);
+}
+
+.network-node.game {
+  cursor: pointer;
+}
+
+.network-node.game:hover span {
+  color: var(--red);
+  text-decoration: underline;
+}
+
+.network-node.game.selected-node span {
+  color: var(--red);
+  font-weight: 700;
+}
+
+#selected-game-details .eyebrow {
+  color: var(--red);
+  margin-bottom: .8rem;
+}
+
+#selected-game-details h3 {
+  color: var(--ink);
+}
+
+#selected-game-sales {
+  font-weight: 600;
+}
+
+#selected-game-link {
+  display: inline-block;
+  color: var(--red);
+  margin-top: 1.2rem;
+  font-size: .9rem;
+}
+
+.network-node.game {
+  cursor: pointer;
+}
+
+.network-node.game:hover {
+  color: var(--red);
+  text-decoration: underline;
+}
+
+#selected-game-details {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--red);
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+#selected-game-details .eyebrow {
+  color: var(--red);
+}
+
+#selected-game-details h3 {
+  margin: .5rem 0 1rem;
+}
+
+#selected-game-details p {
+  margin: .5rem 0;
+}
+
+#selected-game-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: var(--red);
+}
+
+.timeline-key {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--sub);
+  font: .75rem/1.3 var(--mono);
+  margin-top: .4rem;
+}
+
+.timeline-key i {
+  display: inline-block;
+  flex: none;
+  width: 1.2rem;
+  height: 3px;
+  background: var(--red);
+}
+
+#agreement-content[hidden],
+#agreement-discovery[hidden] {
+  display: none;
+}
+
+#reveal-answer {
+  color: var(--red);
+  text-decoration: underline;
+  margin-top: 1rem;
+  padding: 0;
+}
+
+.level-discovery h2,
+.level-discovery .section-deck,
+.level-discovery h3 {
+  transition: opacity .7s ease, transform .7s ease;
+}
+
+.level-discovery.waiting h2,
+.level-discovery.waiting .section-deck,
+.level-discovery.waiting h3 {
+  opacity: 0;
+  transform: translateY(25px);
+}
+
+.level-discovery h3 {
+  transition-delay: .25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-discovery h2,
+  .level-discovery .section-deck,
+  .level-discovery h3 {
+    transition: none;
+  }
+}
+

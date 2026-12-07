@@ -44,14 +44,42 @@ function buildAgreement(annual, markets, audienceLink, onYear=()=>{}) {
     select(records[i]);
     onYear(records[i].year);
   });
-  guesses.on('click',function(){
-    const guess = this.textContent;
-    guesses.attr('aria-pressed',function(){return this.textContent===guess;});
-    byId('guess-status').textContent='Guess saved. See the answer in the 21-year record.';
-    const result = byId('guess-result');
-    result.hidden=false;
-    result.textContent='You guessed “'+guess.toLowerCase()+'.” The three markets agreed in '+shared.length+' years.';
+  function revealAnswer() {
+  byId('agreement-content').hidden = false;
+  byId('agreement-discovery').hidden = false;
+  byId('reveal-answer').hidden = true;
+
+  byId('agreement').scrollIntoView({
+    behavior: 'smooth'
   });
+}
+
+guesses.on('click', function() {
+  const guess = this.textContent;
+
+  guesses.attr('aria-pressed', function() {
+    return this.textContent === guess;
+  });
+
+  byId('guess-status').textContent =
+    'Prediction saved!';
+
+  const result = byId('guess-result');
+
+  result.hidden = false;
+
+  result.textContent =
+    'You guessed “' + guess.toLowerCase() +
+    '.” The three markets agreed in only ' +
+    shared.length + ' of ' + records.length +
+    ' years.';
+
+  revealAnswer();
+});
+
+byId('reveal-answer').addEventListener(
+  'click', revealAnswer
+);
   byId('agreement-count').textContent=shared.length;
   byId('agreement-total').textContent='of '+records.length+' years';
   byId('agreement-summary').textContent='All three were Pokémon releases, in '+new Intl.ListFormat('en').format(shared.map(d=>String(d.year)))+'.';

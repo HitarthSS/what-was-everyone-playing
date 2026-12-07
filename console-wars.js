@@ -78,6 +78,21 @@ function buildTimeline(annual) {
   const datesOfInterest = svg.append('g').selectAll('circle').data(buttons.nodes().map(b=>+b.dataset.year))
     .join('circle').attr('r',3.5).attr('stroke','var(--ink)').attr('fill','var(--paper)').attr('stroke-width',1.5);
   datesOfInterest.append('title').text(year=>year+' · '+milestones[year]);
+  const photos = {
+  2600: 'atari',
+  NES: 'nes-console',
+  GB: 'gameboy',
+  SNES: 'snes',
+  PC: 'personalcomputer',
+  PS: 'ps1',
+  PS2: 'ps2',
+  Wii: 'wii',
+  DS: 'ds',
+  X360: 'x360',
+  PS3: 'ps3',
+  '3DS': '3DS',
+  PS4: 'ps4'
+};
   let selected = 1980;
 
   function highlight(year) {
@@ -91,6 +106,16 @@ function buildTimeline(annual) {
     marker.attr('cx',x(year)).attr('cy',y(sales));
     byId('year-value').textContent = year;
     byId('leading-console').textContent = consoleName(winner);
+    const image = byId('leading-console-image');
+
+    image.hidden = !photos[winner];
+
+    if (photos[winner]) {
+      image.src = 'images/' + photos[winner] +
+        (winner === 'NES' ? '.webp' : '.jpg');
+
+      image.alt = consoleName(winner);
+}
     byId('leading-total').textContent = copies(sales)+' copies';
     byId('leading-game').textContent = topTitle;
     byId('leading-game').href = audienceLink(year,topTitle);
@@ -330,28 +355,125 @@ function buildRegionalStory(annual,records) {
   const lane = i=>25+29.5*i;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let active = '', selectedMarket = null;
+  let selectedGame = null;
+  let currentYear = 1996;
   const marketButtons = d3.select(network).select('.market-layer').selectAll('button').data(markets).join('button')
     .attr('class',m=>'network-node market '+m.key).attr('type','button')
     .attr('aria-pressed','false').attr('aria-controls','world-pick')
     .style('top',(_,i)=>lane(i)+'%');
   marketButtons.append('i').attr('class','market-marker').attr('aria-hidden','true');
   marketButtons.append('span').text(m=>m.name);
-  function highlightMarket() {
-    marketButtons.attr('aria-pressed',item=>item===selectedMarket);
-    const routes = svg.selectAll('path').classed('unselected',edge=>selectedMarket && edge.market!==selectedMarket);
-    routes.filter(edge=>edge.market===selectedMarket).raise();
-    ranks.classed('selected-market',item=>item===selectedMarket);
-    layer.selectAll('.network-node').classed('selected-node',n=>selectedMarket && n.indices.includes(markets.indexOf(selectedMarket)));
+  function showGameDetails() {
+  const panel = byId('selected-game-details');
+
+  panel.hidden = !selectedGame;
+
+  if (!selectedGame) {
+    beats.property('hidden', function() {
+      return +this.dataset.beat !== currentYear;
+    });
+
+    remainingBeat.property(
+      'hidden', Boolean(turningPoints[currentYear])
+    );
+
+    return;
   }
-  marketButtons.on('click',(_,m)=>{
-    selectedMarket = selectedMarket===m ? null : m;
-    highlightMarket();
-  });
-  network.addEventListener('keydown',event=>{
-    if(event.key!=='Escape' || selectedMarket===null)return;
-    selectedMarket=null;
-    highlightMarket();
-  });
+
+  beats.property('hidden', true);
+  remainingBeat.property('hidden', true);
+
+  const game = annual.get(currentYear).games.find(
+    g => g.title === selectedGame.title
+  );
+
+  const gameRecords = records.filter(
+  r => r.year === currentYear &&
+       r.title === selectedGame.title
+);
+
+  const gameMarkets = selectedGame.indices.map(
+    i => markets[i].name
+  );
+
+  byId('selected-game-title').textContent = game.title;
+
+  const genres = [...new Set(
+  gameRecords.map(r => r.genre)
+)];
+
+const publishers = [...new Set(
+  gameRecords.map(r => r.publisher)
+)];
+
+const gamePlatforms = [...new Set(
+  gameRecords.map(r => consoleName(r.platform))
+)];
+
+byId('selected-game-genre').textContent =
+  'Genre: ' + genres.join(', ');
+
+byId('selected-game-publisher').textContent =
+  'Publisher: ' + publishers.join(', ');
+
+byId('selected-game-platforms').textContent =
+  'Platforms: ' + gamePlatforms.join(', ');
+
+  byId('selected-game-year').textContent =
+    'Release year: ' + currentYear;
+
+  byId('selected-game-sales').textContent =
+    copies(game.global) + ' estimated copies worldwide across platforms.';
+
+  byId('selected-game-markets').textContent =
+    'Bestseller on the leading console in: ' +
+    gameMarkets.join(', ');
+
+  byId('selected-game-link').href =
+    audienceLink(currentYear, game.title);
+}
+  function highlightMarket() {
+  marketButtons.attr('aria-pressed', item => item === selectedMarket);
+
+  const selectedIndices = selectedGame
+    ? selectedGame.indices
+    : selectedMarket
+      ? [markets.indexOf(selectedMarket)]
+      : [];
+
+  const routes = svg.selectAll('path')
+    .classed('unselected', edge =>
+      selectedIndices.length > 0 &&
+      !selectedIndices.includes(markets.indexOf(edge.market))
+    );
+
+  routes.filter(edge =>
+    selectedIndices.includes(markets.indexOf(edge.market))
+  ).raise();
+
+  ranks.classed('selected-market', item =>
+    selectedIndices.includes(markets.indexOf(item))
+  );
+
+  layer.selectAll('.network-node')
+    .classed('selected-node', n =>
+      n.indices.some(i => selectedIndices.includes(i))
+    );
+    showGameDetails();
+}
+  marketButtons.on('click', (_, m) => {
+  selectedGame = null;
+  selectedMarket = selectedMarket === m ? null : m;
+  highlightMarket();
+});
+  network.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+
+  selectedMarket = null;
+  selectedGame = null;
+
+  highlightMarket();
+});
 
   function grouped(values,kind) {
     const nodes = Array.from(d3.group(d3.range(markets.length),i=>values[i]),([title,indices])=>({
@@ -373,6 +495,7 @@ function buildRegionalStory(annual,records) {
     const step = d3.bisectRight(stops,position+.004)-1;
     const data = cases[Math.max(0,Math.min(cases.length-1,step-leadIn))];
     const {year,platforms,games} = data;
+    currentYear = year;
     const revealed = step>=leadIn;
     const showRank = revealed && (year!==1998 || position+.004>=rankReveal);
     if(rankVisible!==showRank){
@@ -386,6 +509,7 @@ function buildRegionalStory(annual,records) {
     const key = year+'-'+revealed;
     if(key!==active){
       active=key;
+      selectedGame=null;
       byId('case-year').textContent=year;
       const available = platforms.filter(Boolean);
       const consoleCount = new Set(available).size;
@@ -432,6 +556,18 @@ function buildRegionalStory(annual,records) {
           label.append('span').text(n.kind==='platform'?consoleName(n.title):shortTitles[n.title]||n.title);
         })
       ).style('top',n=>n.y+'%').attr('title',n=>n.kind==='platform'?consoleName(n.title):n.title);
+      layer.selectAll('.network-node.game')
+        .on('click', (_, game) => {
+          selectedMarket = null;
+
+          if (selectedGame === game) {
+          selectedGame = null;
+          } else {
+            selectedGame = game;
+          }
+
+          highlightMarket();
+        });
       function connect(group,kind,links){
         group.selectAll('path').data(links,d=>d.market.key).join('path').attr('class',d=>kind+' '+d.market.key).attr('d',path);
       }
@@ -661,8 +797,16 @@ function buildAudienceStory(annual) {
 function parseSale(row) {
   const year=Number(row.Year);
   if(year<1980 || year>2016 || !Number.isInteger(year))return null;
-  return {year,title:row.Name,platform:row.Platform,genre:row.Genre,global:Math.round(Number(row.Global_Sales)*100),
-    local:markets.map(({field})=>Math.round(Number(row[field])*100))};
+  return {
+  year,
+  title: row.Name,
+  platform: row.Platform,
+  genre: row.Genre,
+  publisher: row.Publisher,
+  global: Math.round(Number(row.Global_Sales)*100),
+  local: markets.map(({field}) =>
+    Math.round(Number(row[field])*100))
+};
 }
 
 function loadSales() {
@@ -676,13 +820,83 @@ function loadSales() {
   }).then(csv=>d3.csvParse(csv,parseSale));
 }
 
+
+function buildIntro() {
+  const powerButton = byId('power-button');
+  const startButton = byId('start-button');
+  const screenOff = byId('screen-off');
+  const screenOn = byId('screen-on');
+  const powerLight = byId('power-light');
+  const powerStatus = byId('power-status');
+  const instruction = byId('intro-instruction');
+
+  let poweredOn = false;
+
+  powerButton.addEventListener('click', () => {
+    poweredOn = !poweredOn;
+
+    screenOff.hidden = poweredOn;
+    screenOn.hidden = !poweredOn;
+
+    byId('tv-screen').classList.toggle('active', poweredOn);
+
+requestAnimationFrame(() => {
+  screenOn.classList.toggle('active', poweredOn);
+});
+
+    powerLight.classList.toggle('active', poweredOn);
+
+    powerButton.setAttribute('aria-pressed', poweredOn);
+
+    if (poweredOn) {
+      powerStatus.textContent = 'POWER ON';
+      instruction.textContent = 'Press START to begin your journey';
+      powerButton.setAttribute('aria-label', 'Turn off television');
+    } else {
+      powerStatus.textContent = 'STANDBY';
+      instruction.textContent = 'Press the power button to begin';
+      powerButton.setAttribute('aria-label', 'Turn on television');
+    }
+  });
+
+  startButton.addEventListener('click', () => {
+    byId('history').scrollIntoView({behavior: 'smooth'});
+  });
+}
+
+function buildDiscoveries() {
+  const discoveries = d3.selectAll('.level-discovery');
+
+  discoveries.classed('waiting', true);
+
+  function revealDiscoveries() {
+    discoveries.each(function() {
+      const position = this.getBoundingClientRect();
+
+      if (!this.hidden &&
+          position.top < window.innerHeight * .85) {
+        d3.select(this).classed('waiting', false);
+      }
+    });
+  }
+
+  window.addEventListener('scroll', revealDiscoveries);
+
+  revealDiscoveries();
+}
+
+
+
+buildIntro();
+buildDiscoveries();
+
 loadSales().then(records=>{
   const annual=summarize(records);
   byId('load-status').textContent='';
   buildTimeline(annual);
   const openRegional=buildRegionalStory(annual,records);
-  buildReversal(annual);
-  buildAudienceStory(annual);
+  // buildReversal(annual);
+  // buildAudienceStory(annual);
   buildAgreement(annual,markets,audienceLink);
   buildMarketLab(records.map(({year,genre,local})=>({year,genre,NA:local[0]/100,EU:local[1]/100,JP:local[2]/100})),{
     NA:'North America',EU:'Europe',JP:'Japan'
