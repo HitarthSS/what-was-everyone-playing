@@ -860,7 +860,7 @@ requestAnimationFrame(() => {
   });
 
   startButton.addEventListener('click', () => {
-    byId('history').scrollIntoView({behavior: 'smooth'});
+    byId('about').scrollIntoView({behavior: 'smooth'});
   });
 }
 

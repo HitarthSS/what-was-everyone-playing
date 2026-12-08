@@ -875,3 +875,101 @@ footer p { max-width:83ch; margin:.7rem 0; font-size:.85rem; color:var(--sub); }
   }
 }
 
+.project-intro {
+  padding-block: clamp(3rem, 7vw, 6rem);
+  text-align: center;
+}
+
+.project-intro .eyebrow {
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+
+.project-intro .section-deck {
+  max-width: 65ch;
+  margin: 1.5rem auto;
+}
+
+.intro-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 2rem 0;
+  margin-top: 2rem;
+  border-block: 1px solid var(--rule);
+}
+
+.intro-stats h3 {
+  color: var(--red);
+  font-size: clamp(1.3rem, 4vw, 3rem);
+}
+
+.intro-stats p {
+  color: var(--sub);
+  font-family: var(--mono);
+  margin-top: .5rem;
+}
+
+.intro-markets {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  margin: 2rem 0;
+  font-weight: bold;
+}
+
+.intro-markets p:nth-child(1) {
+  color: var(--north);
+}
+
+.intro-markets p:nth-child(2) {
+  color: var(--europe);
+}
+
+.intro-markets p:nth-child(3) {
+  color: var(--japan);
+}
+
+.data-source {
+  color: var(--sub);
+  font-size: .85rem;
+  max-width: 65ch;
+  margin: 2rem auto 0;
+}
+
+.ending-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin: 3rem 0;
+  padding: 2rem 0;
+  border-block: 1px solid var(--night-sub);
+}
+
+.ending-stats > div {
+  padding: 1rem;
+}
+
+.ending-stats h4 {
+  color: var(--mint);
+  font-family: var(--mono);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.ending-stats h3 {
+  color: var(--night-ink);
+  margin: .75rem 0;
+}
+
+.ending-stats p {
+  color: var(--night-sub);
+  max-width: 35ch;
+  margin: .75rem auto;
+}
+
+@media (max-width: 600px) {
+  .ending-stats {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
