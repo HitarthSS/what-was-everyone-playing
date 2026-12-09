@@ -310,6 +310,7 @@ const shortTitles = {
 function buildRegionalStory(annual,records) {
   const slider = byId('regional-year-range');
   const dates = slider ? years : regionalYears;
+  const lastYear = dates.at(-1);
   const byYear = d3.group(records,r=>r.year);
   const cases = dates.map(year=>{
     const cohort = annual.get(year);
@@ -327,6 +328,8 @@ function buildRegionalStory(annual,records) {
   buildMatchRecord(streak);
   const run = document.querySelector('.regional-run');
   const network = byId('leader-network');
+  const playButton = byId('regional-play');
+  const playStatus = byId('regional-play-status');
   const layer = d3.select(network).select('.node-layer');
   const svg = d3.select(network).select('svg').attr('viewBox','0 0 1000 100');
   const origins = svg.append('g');
@@ -357,6 +360,8 @@ function buildRegionalStory(annual,records) {
   const path = d3.linkHorizontal().x(point=>point[0]).y(point=>point[1]);
   const lane = i=>25+29.5*i;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let playTimer = null;
+  let playbackScrollY;
   let active = '', selectedMarket = null;
   let selectedGame = null;
   let currentYear = 1996;
@@ -465,6 +470,7 @@ byId('selected-game-platforms').textContent =
     showGameDetails();
 }
   marketButtons.on('click', (_, m) => {
+  stopPlayback();
   selectedGame = null;
   selectedMarket = selectedMarket === m ? null : m;
   highlightMarket();
@@ -511,6 +517,7 @@ byId('selected-game-platforms').textContent =
     }
     const key = year+'-'+revealed;
     if(key!==active){
+      const animateYear = active!=='' && !reducedMotion.matches;
       active=key;
       selectedGame=null;
       byId('case-year').textContent=year;
@@ -526,6 +533,7 @@ byId('selected-game-platforms').textContent =
       remainingBeat.select('p').text(available.length<markets.length?'No sales are recorded for Japan for this release year.':
         consoleCount===1?consoleName(available[0])+' leads in all three markets.':'The markets have different leading consoles.');
       ribbon.attr('aria-current',d=>d.year===year?'step':null);
+      updatePlayButton();
       if(slider){
         slider.value=year;
         const milestone = ribbon.filter(d=>d.year===year).node();
@@ -557,10 +565,13 @@ byId('selected-game-platforms').textContent =
           if(n.kind==='platform' && photos[n.title])label.append('img')
             .attr('src','images/'+photos[n.title]+(n.title==='NES'?'.webp':'.jpg')).attr('alt','');
           label.append('span').text(n.kind==='platform'?consoleName(n.title):shortTitles[n.title]||n.title);
+          if(playTimer!==null && animateYear)
+            this.animate([{opacity:.15},{opacity:1}],{duration:320,easing:'ease-out'});
         })
       ).style('top',n=>n.y+'%').attr('title',n=>n.kind==='platform'?consoleName(n.title):n.title);
       layer.selectAll('.network-node.game')
         .on('click', (_, game) => {
+          stopPlayback();
           selectedMarket = null;
 
           if (selectedGame === game) {
@@ -572,7 +583,12 @@ byId('selected-game-platforms').textContent =
           highlightMarket();
         });
       function connect(group,kind,links){
-        group.selectAll('path').data(links,d=>d.market.key).join('path').attr('class',d=>kind+' '+d.market.key).attr('d',path);
+        const routes = group.selectAll('path').data(links,d=>d.market.key)
+          .join(enter=>enter.append('path').attr('d',path))
+          .attr('class',d=>kind+' '+d.market.key).interrupt('year');
+        if(animateYear)
+          routes.transition('year').duration(320).ease(d3.easeCubicOut).attr('d',path);
+        else routes.attr('d',path);
       }
       connect(origins,'origin',platforms.flatMap((code,i)=>code?[{
         market:markets[i],source:[185,platformsGrouped.find(n=>n.title===code).y],target:[314,lane(i)]
@@ -591,9 +607,47 @@ byId('selected-game-platforms').textContent =
   }
   const jump = scrollStory(run,stops.at(-1),render);
   const jumpYear = year=>jump(year===1998?rankReveal+.15:stops[dates.indexOf(year)+leadIn]+.15);
-  ribbon.on('click',(_,d)=>jumpYear(d.year));
-  if(slider)slider.oninput=()=>jumpYear(Number(slider.value));
-  return year=>{if(dates.includes(year))jumpYear(year);};
+  function updatePlayButton() {
+    const playing = playTimer!==null;
+    const label = playing?'Pause':currentYear===lastYear?'Replay years':'Play years';
+    if(playButton.lastElementChild.textContent===label)return;
+    playButton.firstElementChild.textContent = playing?'Ⅱ':currentYear===lastYear?'↻':'▶';
+    playButton.lastElementChild.textContent = label;
+  }
+  function stopPlayback() {
+    if(playTimer===null)return;
+    clearTimeout(playTimer);
+    playTimer = null;
+    updatePlayButton();
+    playStatus.textContent = currentYear===lastYear?'Playback finished.':'Paused at '+currentYear+'.';
+  }
+  function advanceFrom(year) {
+    jumpYear(year);
+    playbackScrollY = scrollY;
+    if(year===lastYear)stopPlayback();
+    else playTimer = setTimeout(()=>advanceFrom(year+1),turningPoints[year]?2350:1400);
+  }
+  playButton.addEventListener('click',()=>{
+    if(playTimer!==null)stopPlayback();
+    else {
+      advanceFrom(currentYear===lastYear?dates[0]:currentYear);
+      updatePlayButton();
+      playStatus.textContent = 'Playing from '+currentYear+'.';
+    }
+  });
+  window.addEventListener('scroll',()=>{
+    if(playTimer!==null && Math.abs(scrollY-playbackScrollY)>1)stopPlayback();
+  },{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlayback();});
+  playButton.disabled = false;
+  function selectYear(year) {
+    if(!dates.includes(year))return;
+    stopPlayback();
+    jumpYear(year);
+  }
+  ribbon.on('click',(_,d)=>selectYear(d.year));
+  if(slider)slider.oninput=()=>selectYear(Number(slider.value));
+  return selectYear;
 }
 
 function buildMatchRecord(streak) {

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f1e5">
   <title>Do worldwide gaming trends tell the whole story? | Console Wars</title>
-  <link rel="stylesheet" href="console-wars.css?v=regional-years">
+  <link rel="stylesheet" href="console-wars.css?v=regional-playback">
   <script defer src="vendor/d3.v7.min.js"></script>
   <script defer src="game-agreement.js?v=story-redesign"></script>
   <script defer src="market-lab.js?v=market-mix"></script>
-  <script defer src="console-wars.js?v=regional-years"></script>
+  <script defer src="console-wars.js?v=regional-playback"></script>
 </head>
 <body>
   <a class="skip" href="#history">Skip to the timeline</a>
@@ -294,7 +294,11 @@
             <div class="pick-title"><span id="pick-scope"></span><strong><a href="#explorer" id="pick-title"></a></strong></div>
             <dl id="pick-ranks" aria-label="Regional sales ranks of the worldwide bestseller"></dl>
           </div>
-          <div class="ribbon-caption"><span>Scroll or select a year</span><span class="regional-run-key">1996–2004 · Same leading console in all three markets</span></div>
+          <div class="ribbon-caption">
+            <button id="regional-play" type="button" aria-controls="leader-network" disabled><span aria-hidden="true">▶</span><span>Play years</span></button>
+            <span class="regional-run-key">1996–2004 · Same leading console in all three markets</span>
+            <span id="regional-play-status" class="sr" role="status"></span>
+          </div>
           <div class="year-ribbon" role="group" aria-label="Regional release years from 1996 through 2016"></div>
         </figure>
       </div>
