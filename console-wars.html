@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f1e5">
   <title>Do worldwide gaming trends tell the whole story? | Console Wars</title>
-  <link rel="stylesheet" href="console-wars.css?v=market-routes">
+  <link rel="stylesheet" href="console-wars.css?v=market-mix">
   <script defer src="vendor/d3.v7.min.js"></script>
   <script defer src="game-agreement.js?v=story-redesign"></script>
-  <script defer src="market-lab.js?v=shared-lab"></script>
+  <script defer src="market-lab.js?v=market-mix"></script>
   <script defer src="console-wars.js?v=final"></script>
 </head>
 <body>
@@ -475,36 +475,44 @@
 
     <h2 id="lab-title">Become the publisher</h2>
 
-    <p class="section-deck">
-    Imagine you're a video game publisher deciding which
-    genre to prioritize. Would your decision change
-    depending on which market you wanted to reach?
-    </p>
-
-    <p class="section-deck">
-    Choose two markets and adjust their importance to
-    discover how historical genre preferences change
-    your decision.
-    </p>
+    <p class="section-deck">If you were publishing a game, which genre would you pick for the markets you plan to reach?</p>
     </header>
       <figure class="market-lab-panel">
         <div class="market-lab-controls">
           <label>Release years<select id="era"><option value="all">1980–2016</option><option value="early">1980–1994</option><option value="disc">1995–2004</option><option value="boom">2005–2010</option><option value="late">2011–2016</option></select></label>
-          <label>Market A<select id="market-a"></select></label>
-          <label>Market B<select id="market-b"></select></label>
+          <label>Left market<select id="market-a"></select></label>
+          <label>Right market<select id="market-b"></select></label>
           <div class="market-lab-weight">
-            <label for="weight">Weight of Market B</label><output id="weight-value" for="weight">0%</output>
-            <input type="range" id="weight" min="0" max="100" value="0">
+            <div class="lab-mix" id="lab-mix">
+              <h3>Your market mix</h3>
+              <p id="lab-mix-help">Set how much each market’s past sales count. In a 50/50 mix, they count equally.</p>
+              <output id="weight-value" for="weight" aria-live="off"></output>
+              <div class="lab-mix-bar" aria-hidden="true"><span></span><span></span></div>
+              <label for="weight" id="lab-weight-label">Share of the mix from Japan</label>
+              <input type="range" id="weight" min="0" max="100" value="0" aria-describedby="lab-mix-help">
+            </div>
           </div>
-          <button id="weight-switch" type="button">Show the first lead change</button>
+          <div class="lab-presets">
+            <button id="weight-equal" type="button">Try a 50/50 mix</button>
+            <button id="weight-switch" type="button">Show the first lead change</button>
+          </div>
         </div>
         <div class="market-lab-result">
-          <figcaption><p class="eyebrow">Hypothetical share of sales</p><h3 id="lab-result" aria-live="polite"></h3></figcaption>
-          <div id="lab-chart"></div>
-          <div id="blend-legend" aria-label="Highlighted genres"></div>
-          <label class="market-lab-trace">Trace a genre <select id="trace-genre"><option value="">Follow the top two</option></select></label>
+          <figcaption><p class="eyebrow">Genre leader in your mix</p><h3 id="lab-result" aria-live="polite"></h3></figcaption>
           <p id="lab-insight" class="market-lab-insight"></p>
-          <p id="lab-context" class="market-lab-context"></p>
+          <p class="lab-axis-title">Each line is a genre. The vertical marker shows your mix.</p>
+          <div id="lab-chart"></div>
+          <div class="lab-endpoints" aria-hidden="true"><span></span><span></span></div>
+          <table id="lab-shares" aria-label="Recorded and blended sales shares by genre">
+            <caption>Recorded shares in each market and the result at your selected mix.</caption>
+            <thead><tr><th scope="col">Genre</th><th scope="col"></th><th scope="col"></th><th scope="col">Your mix</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <label class="market-lab-trace">Trace another genre <select id="trace-genre"><option value="">Leading genres</option></select></label>
+          <details class="lab-method"><summary>How the mix is calculated</summary>
+            <p>We start with each market’s recorded share of copies sold by genre. In a 60/40 mix, each genre gets 60% of its share in the left market plus 40% of its share in the right market. The result is a what-if comparison based on past sales.</p>
+            <p id="lab-context" class="market-lab-context"></p>
+          </details>
         </div>
       </figure>
     </section>
