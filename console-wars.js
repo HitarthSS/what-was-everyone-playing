@@ -13,6 +13,7 @@ const consoleNames = {
 const consoleName = code=>consoleNames[code] || code;
 const byId = id=>document.getElementById(id);
 const years = d3.range(1980,2017);
+const regionalYears = years.filter(year=>year>=1996);
 const copies = value=>d3.format(',.2~f')(value/100)+'M';
 const share = value=>d3.format('.0%')(value);
 const normalize = text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -120,7 +121,7 @@ function buildTimeline(annual) {
     byId('leading-game').textContent = topTitle;
     byId('leading-game').href = audienceLink(year,topTitle);
     const regionalLink = byId('region-link');
-    regionalLink.hidden = !byId('regional-year-range') && !(year>=1996 && year<=2004 || year===2012);
+    regionalLink.hidden = !byId('regional-year-range') && !regionalYears.includes(year);
     regionalLink.href = '#regional-'+year;
     regionalLink.textContent = 'See the '+year+' regional winners';
     byId('year-caption').textContent = milestones[year] || '';
@@ -308,7 +309,7 @@ const shortTitles = {
 
 function buildRegionalStory(annual,records) {
   const slider = byId('regional-year-range');
-  const dates = slider ? years : [...d3.range(1996,2005),2012];
+  const dates = slider ? years : regionalYears;
   const byYear = d3.group(records,r=>r.year);
   const cases = dates.map(year=>{
     const cohort = annual.get(year);
@@ -337,7 +338,9 @@ function buildRegionalStory(annual,records) {
   const turningPoints = {1996:'PlayStation',1998:'Three bestsellers',2001:'PlayStation 2',2004:'Nine-year run',2012:'Shared hit',
     ...(slider?{1980:'Early records',1983:'Japan enters',1985:'One shared hit',1989:'Game Boy',2006:'Wii and DS',2016:'Three hits'}:{})};
   const ribbon = d3.select('.year-ribbon').selectAll('button').data(cases.filter(d=>!slider || turningPoints[d.year])).join('button')
-    .attr('type','button').attr('id',d=>'regional-'+d.year).attr('aria-label',d=>'View '+d.year+' releases');
+    .attr('type','button').attr('id',d=>'regional-'+d.year)
+    .classed('shared-run-year',d=>streak.includes(d))
+    .attr('aria-label',d=>'View '+d.year+' releases'+(streak.includes(d)?', shared leading console':''));
   ribbon.append('span').text(d=>d.year);
   ribbon.filter(d=>turningPoints[d.year]).classed('turning-point',true)
     .append('small').text(d=>turningPoints[d.year]);
