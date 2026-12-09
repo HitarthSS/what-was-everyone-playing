@@ -322,9 +322,8 @@ function buildRegionalStory(annual,records) {
     const ranks = platforms.map((code,i)=>code?salesRank(pool,world,g=>g.local[i]):null);
     return {year,platforms,games,world,ranks,sharedConsole};
   });
-  const period = cases.filter(d=>d.year>=1996 && d.year<=2004);
-  buildMatchRecord(period.filter(d=>d.sharedConsole));
-  buildClosingRecord(period);
+  const streak = cases.filter(d=>d.year>=1996 && d.year<=2004 && d.sharedConsole);
+  buildMatchRecord(streak);
   const run = document.querySelector('.regional-run');
   const network = byId('leader-network');
   const layer = d3.select(network).select('.node-layer');
@@ -614,40 +613,6 @@ function buildMatchRecord(streak) {
       cell.append('span').attr('class','sr').text('Local rank #'+rank);
     });
   rows.append('td').attr('class','win-total').text((_,i)=>streak.filter(d=>d.ranks[i]===1).length+'/'+streak.length);
-}
-
-function buildClosingRecord(period) {
-  const panel = d3.select('#closing-record');
-  const rows = [
-    {label:'Console', description:'Same leading console', field:'platforms'},
-    {label:'Game', description:'Same bestseller on that console', field:'games'}
-  ].map(row=>({
-    ...row,
-    matches:period.map(d=>d3.max(d3.rollup(d[row.field].filter(Boolean),group=>group.length,title=>title).values()) ?? 0)
-  }));
-
-  const score = panel.select('#closing-score').selectAll('div').data(rows).join('div');
-  score.append('strong').text(row=>row.matches.filter(n=>n===markets.length).length+' / '+period.length);
-  score.append('span').text(row=>row.description);
-
-  const header = panel.select('thead').append('tr');
-  header.append('th').attr('scope','col').text('Leader');
-  header.selectAll('th.year').data(period).join('th').attr('class','year').attr('scope','col')
-    .append('a').attr('href',d=>'#regional-'+d.year)
-    .attr('aria-label',d=>'See the regional leaders for '+d.year)
-    .text(d=>'’'+String(d.year).slice(-2));
-  const lines = panel.select('tbody').selectAll('tr').data(rows).join('tr');
-  lines.append('th').attr('scope','row').text(row=>row.label);
-  const cells = lines.selectAll('td').data(row=>row.matches).join('td');
-  cells.append('span').attr('class','sr').text(n=>n+' of '+markets.length+' markets share a leader');
-  cells.append('span').attr('class','closing-dots').attr('aria-hidden','true')
-    .selectAll('i').data(n=>d3.range(markets.length).map(i=>i<n)).join('i').classed('filled',Boolean);
-
-  const pairYears = rows[1].matches.filter(n=>n===2).length;
-  const splitYears = rows[1].matches.filter(n=>n===1).length;
-  panel.select('#closing-finding').text('Two markets shared a bestseller in '+pairYears+
-    ' years. In '+splitYears+' years, each market had a different bestseller.');
-  panel.property('hidden',false);
 }
 
 function salesRank(games,game,sales) {
