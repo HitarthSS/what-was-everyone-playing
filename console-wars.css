@@ -116,8 +116,12 @@ svg text { font:12px var(--mono); fill:var(--sub); }
 .audience-sheet figcaption h3 { max-width:38ch; font:normal clamp(1.42rem,2.5vw,2.65rem)/1.14 var(--serif); letter-spacing:-.045em; text-wrap:pretty; }
 .network { height:clamp(228px,32vh,350px); position:relative; border-top:1px solid var(--rule); }
 .network svg,.node-layer,.market-layer { position:absolute; inset:0; width:100%; height:100%; }
-.network path { vector-effect:non-scaling-stroke; fill:none; stroke:var(--market-color); stroke-width:2.4px; }
+.network path,.route-key line { fill:none; stroke:var(--market-color); stroke-width:2.4px; stroke-dasharray:var(--market-dash,none); stroke-linecap:var(--market-cap,butt); }
+.network path { vector-effect:non-scaling-stroke; }
 .network path.unselected { stroke:#999d94; stroke-width:1.2px; }
+.route-key { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.22rem .75rem; list-style:none; padding:0; margin:.35rem 0 0; color:var(--sub); font:.7rem/1.2 var(--mono); }
+.route-key li { display:flex; align-items:center; gap:.25rem; white-space:nowrap; }
+.route-key svg { width:25px; height:8px; }
 .column-label { position:absolute; top:8px; color:var(--sub); font:.75rem/1.12 var(--mono); }
 .column-console { left:0; }
 .column-market { left:31.4%; }
@@ -257,8 +261,8 @@ svg text { font:12px var(--mono); fill:var(--sub); }
 .share-legend { display:flex; gap:.5rem 1.3rem; flex-wrap:wrap; color:var(--sub); font-size:.88rem; }
 .share-legend span { display:inline-flex; align-items:center; gap:.35rem; }
 .na { --market-color:var(--north); --market-shape:circle(48%); }
-.eu { --market-color:var(--europe); --market-shape:inset(5%); }
-.jp { --market-color:var(--japan); --market-shape:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.eu { --market-color:var(--europe); --market-shape:inset(5%); --market-dash:8px 5px; }
+.jp { --market-color:var(--japan); --market-shape:polygon(50% 0,100% 50%,50% 100%,0 50%); --market-dash:.1px 5px; --market-cap:round; }
 .market-marker { display:inline-block; flex:0 0 auto; width:.68rem; height:.68rem; background:var(--market-color); clip-path:var(--market-shape); }
 #audience-rows { margin:1rem 0 .8rem; }
 .audience-row { padding:.6rem 0; }
@@ -383,6 +387,8 @@ footer p { max-width:83ch; margin:.7rem 0; font-size:.85rem; color:var(--sub); }
   .case-year { font-size:2.5rem; }
   .case-heading p { font-size:.68rem; }
   .case-heading .eyebrow { font-size:.65rem; }
+  .route-key { font-size:.62rem; gap:.2rem .5rem; }
+  .route-key svg { width:20px; }
   .network { height:clamp(268px,35vh,310px); }
   .column-label { font-size:.65rem; }
   .column-console { width:20%; }

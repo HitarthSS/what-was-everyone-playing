@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9f1e5">
   <title>Do worldwide gaming trends tell the whole story? | Console Wars</title>
-  <link rel="stylesheet" href="console-wars.css?v=final">
+  <link rel="stylesheet" href="console-wars.css?v=market-routes">
   <script defer src="vendor/d3.v7.min.js"></script>
   <script defer src="game-agreement.js?v=interactive-story"></script>
   <script defer src="market-lab.js?v=shared-lab"></script>
@@ -240,7 +240,14 @@
         <figure class="story-sheet regional-sheet">
           <figcaption class="case-heading">
             <div><span class="eyebrow">Release year</span><strong class="case-year" id="case-year">1996</strong></div>
-            <p id="case-sentence"></p>
+            <div>
+              <p id="case-sentence"></p>
+              <ul class="route-key" aria-label="Market line styles">
+                <li class="na"><svg viewBox="0 0 28 8" aria-hidden="true"><line x1="2" x2="26" y1="4" y2="4"/></svg>North America<span class="sr">, solid</span></li>
+                <li class="eu"><svg viewBox="0 0 28 8" aria-hidden="true"><line x1="2" x2="26" y1="4" y2="4"/></svg>Europe<span class="sr">, dashed</span></li>
+                <li class="jp"><svg viewBox="0 0 28 8" aria-hidden="true"><line x1="2" x2="26" y1="4" y2="4"/></svg>Japan<span class="sr">, dotted</span></li>
+              </ul>
+            </div>
           </figcaption>
           <div class="regional-steps">
             <article data-beat="1996"><h3>PlayStation leads in all three</h3><p>Follow each line to see which game sold most in North America, Europe and Japan.</p></article>
