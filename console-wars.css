@@ -943,9 +943,36 @@ footer p { max-width:83ch; margin:.7rem 0; font-size:.85rem; color:var(--sub); }
   margin: 2rem auto 0;
 }
 
+.closing-record {
+  width:min(100%, 48rem);
+  margin:2rem auto 0;
+  padding:clamp(1rem,3.5vw,2.2rem);
+  border:1px solid var(--night-sub);
+  border-top:3px solid var(--mint);
+}
+.closing-record figcaption h3 { margin:0; font-size:clamp(1.45rem,3vw,2.6rem); }
+.closing-record figcaption p { margin:.35rem auto 0; color:var(--night-sub); font-size:.8rem; }
+.game-ending .closing-score-label { color:var(--night-sub); font:.75rem/1.3 var(--mono); margin:1.2rem auto .45rem; }
+.closing-score { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin:0 0 1.25rem; }
+.closing-score div { display:grid; justify-items:center; gap:.15rem; }
+.closing-score strong { color:var(--mint); font:600 clamp(1.65rem,4vw,3.1rem)/1.1 var(--mono); }
+.closing-score span { font-size:clamp(.75rem,1.75vw,.95rem); }
+.closing-record table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.closing-record :is(th,td) { border-bottom:1px solid color-mix(in srgb,var(--night-sub) 35%,transparent); padding:.55rem 0; }
+.closing-record th { font:600 clamp(.61rem,1.65vw,.86rem)/1.15 var(--mono); }
+.closing-record th:first-child { width:clamp(2.9rem,12vw,5rem); text-align:left; }
+.closing-record th a { display:block; color:var(--night-ink); text-underline-offset:.22em; }
+.closing-record th a:hover { color:var(--mint); }
+.closing-record th a:focus-visible { outline-color:var(--mint); }
+.closing-dots { display:flex; justify-content:center; gap:clamp(1px,.38vw,4px); }
+.closing-dots i { width:clamp(4px,.85vw,9px); aspect-ratio:1; border:1px solid var(--night-sub); border-radius:50%; }
+.closing-dots i.filled { border-color:var(--mint); background:var(--mint); }
+.game-ending #closing-key { margin:.7rem auto; color:var(--night-sub); font-size:.77rem; }
+.game-ending #closing-finding { margin:.7rem auto 0; font-size:.93rem; }
+
 .ending-stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3,1fr);
   gap: 2rem;
   margin: 3rem 0;
   padding: 2rem 0;
