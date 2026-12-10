@@ -770,6 +770,25 @@ footer p { max-width:83ch; margin:.7rem 0; font-size:.85rem; color:var(--sub); }
   line-height: 1.6;
 }
 
+.project-video {
+  max-width: 880px;
+  margin: clamp(2rem, 5vw, 4rem) auto 0;
+}
+
+.project-video iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+  aspect-ratio: 16 / 9;
+  background: #080808;
+  border: 0;
+}
+
+.project-video a {
+  color: var(--mint);
+}
+
 .replay-button {
   display: inline-block;
   border: 2px solid var(--mint);
